@@ -5,11 +5,29 @@ window.cvWord = (function () {
   const fmtDate = d => { if (!d) return ""; const [y, m, dd] = d.split("-").map(Number); return new Date(y, m - 1, dd).toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" }); };
   const fmtTime = t => { if (!t) return ""; const [h, mm] = t.split(":").map(Number); return new Date(2000, 0, 1, h, mm).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }); };
 
+  const EV0 = ["Wedding ceremony", "Guests arrive at reception", "Bridal party introductions", "Couple's entrance", "First dance", "Father/daughter dance", "Mother/son dance", "Dinner / prayer", "Toasts", "Cake cutting", "Bouquet toss", "Garter removal", "Garter toss", "Dancing", "Last dance"];
+  const CER0 = ["Parents / grandparents walk", "Officiant / groom walk", "Bridal party entrance", "Bride entrance", "Recessional exit walk"];
+  const songsOf = w => (w.songs && !Array.isArray(w.songs)) ? w.songs : {};
+  const role = (r, d) => (r && r !== "__other") ? r : d;
+  const filled = r => r.artist || r.title || r.link;
+
+  function progress(w) {
+    const i = w.info || {}, p = w.party || {}, ev = w.timeline || [], s = songsOf(w);
+    const c = [i.couple, i.date, i.time, i.location, i.venueAddress, i.coordinator,
+      (i.dinnerGenres || []).length || i.dinnerOther, (i.partyGenres || []).length || i.partyOther,
+      p.bParents || p.gParents, (p.pairs || []).some(r => r.b || r.g),
+      (p.bHonor || []).some(r => r.name) || (p.gHonor || []).some(r => r.name), p.announce,
+      ev.some(r => r.time), ev.some(r => r.song || r.link), i.ceremony,
+      (s.dinner || []).some(filled), (s.dance || []).some(filled)];
+    return Math.round(100 * c.filter(Boolean).length / c.length);
+  }
+
   function build(w, logoBytes) {
-    const { Document, Paragraph, TextRun, Table, TableRow, TableCell, WidthType, HeadingLevel, ImageRun, BorderStyle, ShadingType, AlignmentType } = D();
-    const i = w.info || {}, p = w.party || {}, ev = w.timeline || [], ce = (w.ceremony || []).filter(r => r.song), songs = w.songs || [];
+    const { Document, Paragraph, TextRun, Table, TableRow, TableCell, WidthType, ImageRun, BorderStyle, ShadingType, ExternalHyperlink } = D();
+    const i = w.info || {}, p = w.party || {}, ev = w.timeline || EV0.map(name => ({ name })), s = songsOf(w);
     const t = (text, o = {}) => new TextRun({ text: String(text ?? ""), size: 22, ...o });
     const para = (runs, o = {}) => new Paragraph({ children: Array.isArray(runs) ? runs : [runs], spacing: { after: 60 }, ...o });
+    const link = url => /^https?:\/\//i.test(url || "") ? new ExternalHyperlink({ link: url, children: [new TextRun({ text: url, style: "Hyperlink", size: 18, color: "1155CC", underline: {} })] }) : t(url || "", { size: 18 });
     const h = text => new Paragraph({ children: [new TextRun({ text, bold: true, size: 28, color: RED })], spacing: { before: 280, after: 100 },
       border: { bottom: { style: BorderStyle.SINGLE, size: 8, color: RED, space: 2 } }, keepNext: true });
     const cell = (content, o = {}) => new TableCell({ children: (Array.isArray(content) ? content : [content]).map(c => c instanceof Paragraph ? c : para(t(c))),
@@ -17,9 +35,10 @@ window.cvWord = (function () {
     const head = text => cell(para(t(text, { bold: true })), { shading: { type: ShadingType.CLEAR, color: "auto", fill: "F1F1F1" } });
     const table = (rows, widths) => new Table({ width: { size: 100, type: WidthType.PERCENTAGE }, columnWidths: widths,
       rows: rows.map((r, k) => new TableRow({ cantSplit: true, tableHeader: k === 0 && r.header, children: r.cells })) });
-    const named = (n, say) => para([t(n || ""), ...(say ? [t("  (say: " + say + ")", { italics: true, color: "555555" })] : [])]);
-    const songList = list => { const it = songs.filter(s => s.list === list);
-      return it.length ? it.map((s, k) => para(t(`${k + 1}. ${s.artist || ""}${s.artist && s.title ? " – " : ""}${s.title || ""}`))) : [para(t("None", { color: "777777" }))]; };
+    const person = (label, n, say) => para([t(label ? label + ": " : "", { bold: true }), t(n || ""), ...(say ? [t("  (say: " + say + ")", { italics: true, color: "555555" })] : [])]);
+    const songCell = r => [para(t(r.song || "")), ...(r.link ? [para(link(r.link))] : []), ...(r.note ? [para(t(r.note, { italics: true, color: "555555" }))] : [])];
+    const songList = key => { const it = (s[key] || []).filter(filled);
+      return it.length ? it.map((x, k) => para([t(`${k + 1}. ${x.artist || ""}${x.artist && x.title ? " – " : ""}${x.title || ""}`), ...(x.link ? [t("  "), link(x.link)] : [])])) : [para(t("None", { color: "777777" }))]; };
 
     const kids = [];
     if (logoBytes) kids.push(new Paragraph({ children: [new ImageRun({ data: logoBytes, transformation: { width: 110, height: 110 } })] }));
@@ -27,10 +46,11 @@ window.cvWord = (function () {
     kids.push(new Paragraph({ children: [new TextRun({ text: i.couple || "Wedding", bold: true, size: 44 })], spacing: { after: 160 } }));
     kids.push(table([
       { cells: [head("Date"), cell(fmtDate(i.date)), head("Start time"), cell(fmtTime(i.time))] },
-      { cells: [head("Location"), cell(i.location, { columnSpan: 3 })] },
+      { cells: [head("Venue"), cell(i.location, { columnSpan: 3 })] },
+      { cells: [head("Address"), cell(i.venueAddress, { columnSpan: 3 })] },
       { cells: [head("Coordinator"), cell([i.coordinator, i.coordPhone].filter(Boolean).join(" · "), { columnSpan: 3 })] },
-      { cells: [head("Guests"), cell(i.guests, { columnSpan: 3 })] },
-    ], [1800, 3000, 1600, 2600]));
+      { cells: [head("Guests"), cell(i.guests), head("Ceremony music"), cell(i.ceremony === "yes" ? "Yes" : i.ceremony === "no" ? "No" : "")] },
+    ], [1800, 3000, 1800, 2400]));
 
     kids.push(h("Music"));
     kids.push(para([t("Dinner: ", { bold: true }), t([...(i.dinnerGenres || []), i.dinnerOther].filter(Boolean).join(", "))]));
@@ -39,23 +59,34 @@ window.cvWord = (function () {
 
     kids.push(h("Introductions (in order)"));
     const pairs = (p.pairs || []).filter(r => r.b || r.g);
+    const bh = (p.bHonor || []).filter(r => r.name), gh = (p.gHonor || []).filter(r => r.name);
+    const hon = Math.max(bh.length, gh.length);
     kids.push(table([
       { header: true, cells: [head("Bride side"), head("Groom side")] },
-      { cells: [cell("Grandparents: " + (p.bGrand || "")), cell("Grandparents: " + (p.gGrand || ""))] },
-      { cells: [cell("Parents: " + (p.bParents || "")), cell("Parents: " + (p.gParents || ""))] },
-      ...pairs.map((r, k) => ({ cells: [cell(named(`${k + 1}. ${r.b || ""}`, r.bs)), cell(named(r.g, r.gs))] })),
-      { cells: [cell(named("Maid/matron of honor: " + (p.moh || ""), p.mohSay)), cell(named("Best man: " + (p.bestMan || ""), p.bestManSay))] },
+      { cells: [cell(person("Grandparents", p.bGrand)), cell(person("Grandparents", p.gGrand))] },
+      { cells: [cell(person("Parents", p.bParents)), cell(person("Parents", p.gParents))] },
+      ...pairs.map((r, k) => ({ cells: [cell(person(`${k + 1}. ${role(r.bRole, "Bridesmaid")}`, r.b, r.bs)), cell(person(role(r.gRole, "Groomsman"), r.g, r.gs))] })),
+      ...Array.from({ length: hon }, (_, k) => ({ cells: [
+        cell(bh[k] ? person(role(bh[k].role, "Maid of honor"), bh[k].name, bh[k].say) : ""),
+        cell(gh[k] ? person(role(gh[k].role, "Best man"), gh[k].name, gh[k].say) : "")] })),
       { cells: [cell(para([t("Announce the couple as: ", { bold: true }), t(p.announce)]), { columnSpan: 2 })] },
     ], [4500, 4500]));
 
-    kids.push(h("Reception order of events"));
-    kids.push(table([{ header: true, cells: [head("#"), head("Moment"), head("Time"), head("Artist / song")] },
-      ...ev.map((r, k) => ({ cells: [cell(String(k + 1)), cell(r.name), cell(fmtTime(r.time)), cell(r.song)] }))], [500, 3200, 1300, 4000]));
-
-    if (ce.length) {
+    if (i.ceremony === "yes") {
       kids.push(h("Ceremony music"));
       kids.push(table([{ header: true, cells: [head("#"), head("Moment"), head("Artist / song")] },
-        ...(w.ceremony || []).map((r, k) => ({ cells: [cell(String(k + 1)), cell(r.name), cell(r.song)] }))], [500, 3800, 4700]));
+        ...(w.ceremony || CER0.map(name => ({ name }))).map((r, k) => ({ cells: [cell(String(k + 1)), cell(r.name), cell(songCell(r))] }))], [500, 3500, 5000]));
+    }
+
+    kids.push(h("Reception order of events"));
+    kids.push(table([{ header: true, cells: [head("#"), head("Moment"), head("Time"), head("Artist / song")] },
+      ...ev.map((r, k) => ({ cells: [cell(String(k + 1)), cell(r.name), cell(fmtTime(r.time)), cell(songCell(r))] }))], [500, 3000, 1200, 4300]));
+
+    const toasts = (w.toasts || []).filter(r => r.name), bless = (w.blessing || []).filter(r => r.name);
+    if (toasts.length || bless.length) {
+      kids.push(h("Toasts & blessing"));
+      kids.push(para([t("Toasts, in order: ", { bold: true }), t(toasts.map((r, k) => `${k + 1}. ${r.name}`).join("   "))]));
+      kids.push(para([t("Prayer / blessing: ", { bold: true }), t(bless.map(r => r.name).join(", "))]));
     }
     kids.push(h("Dinner & general songs"), ...songList("dinner"));
     kids.push(h("Dance requests"), ...songList("dance"));
@@ -76,5 +107,5 @@ window.cvWord = (function () {
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 4000);
   }
-  return { build, download };
+  return { build, download, progress };
 })();

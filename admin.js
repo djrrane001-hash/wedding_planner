@@ -9,13 +9,7 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": 
 const linkFor = id => new URL("./?w=" + id, location.href).href;
 const newCode = () => { const a = "abcdefghjkmnpqrstuvwxyz23456789", r = crypto.getRandomValues(new Uint8Array(14)); return [...r].map(x => a[x % a.length]).join(""); };
 const fmt = d => { if (!d) return ""; const [y, m, dd] = d.split("-").map(Number); return new Date(y, m - 1, dd).toLocaleDateString([], { month: "short", day: "numeric", year: "numeric" }); };
-function pct(w) {
-  const i = w.info || {}, p = w.party || {}, ev = w.timeline || [], s = w.songs || [];
-  const c = [i.couple, i.date, i.time, i.location, i.coordinator, (i.dinnerGenres || []).length || i.dinnerOther, (i.partyGenres || []).length || i.partyOther,
-    p.bParents || p.gParents, (p.pairs || []).some(r => r.b || r.g), p.moh || p.bestMan, p.announce, ev.some(r => r.time), ev.some(r => r.song),
-    s.some(x => x.list === "dinner"), s.some(x => x.list === "dance")];
-  return Math.round(100 * c.filter(Boolean).length / c.length);
-}
+const pct = w => window.cvWord ? window.cvWord.progress(w) : 0;
 let unsub = null, confirmId = null, list = [];
 
 $("#lf").addEventListener("submit", async e => {
@@ -45,7 +39,7 @@ $("#rows").addEventListener("click", async e => {
 $("#nf").addEventListener("submit", async e => {
   e.preventDefault();
   const id = newCode(), couple = $("#n-couple").value.trim(), date = $("#n-date").value;
-  await setDoc(doc(fs, "weddings", id), { pin: date, created: serverTimestamp(), info: { couple, date }, party: {}, songs: [] });
+  await setDoc(doc(fs, "weddings", id), { pin: date, created: serverTimestamp(), info: { couple, date }, party: {}, songs: {} });
   e.target.reset();
   const m = $("#made"); m.hidden = false;
   m.innerHTML = `Planner made for <b>${esc(couple)}</b>. Send them this link: <br><a href="${esc(linkFor(id))}" target="_blank" rel="noopener">${esc(linkFor(id))}</a><br>They'll open it with their wedding date (${esc(fmt(date))}).`;

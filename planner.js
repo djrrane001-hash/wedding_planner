@@ -6,24 +6,35 @@ const fs = getFirestore(initializeApp(firebaseConfig));
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const uid = () => Math.random().toString(36).slice(2, 10);
+const clone = v => JSON.parse(JSON.stringify(v));
 
 const DIN = ["Gospel", "Country", "New R&B", "Old school R&B", "80's", "90's", "Jazz", "Instrumental", "Up-tempo"];
 const PAR = ["Gospel", "Country", "R&B", "80's", "90's", "2000's", "Reggae", "Hip-hop", "Pop", "Top 40", "Rock"];
 const EV0 = ["Wedding ceremony", "Guests arrive at reception", "Bridal party introductions", "Couple's entrance", "First dance", "Father/daughter dance", "Mother/son dance", "Dinner / prayer", "Toasts", "Cake cutting", "Bouquet toss", "Garter removal", "Garter toss", "Dancing", "Last dance"];
 const CER0 = ["Parents / grandparents walk", "Officiant / groom walk", "Bridal party entrance", "Bride entrance", "Recessional exit walk"];
-const defEv = () => EV0.map(n => ({ id: uid(), name: n, time: "", song: "" }));
-const defCer = () => CER0.map(n => ({ id: uid(), name: n, song: "" }));
-const defPairs = () => Array.from({ length: 4 }, () => ({ id: uid(), b: "", bs: "", g: "", gs: "" }));
+const ROLES = {
+  b: ["Bridesmaid", "Junior bridesmaid", "Flower girl"],
+  g: ["Groomsman", "Ring bearer", "Ring security"],
+  bh: ["Maid of honor", "Matron of honor"],
+  gh: ["Best man"],
+};
 
-const st = { info: {}, party: {}, timeline: null, ceremony: null, songs: [] };
+/* ---------- state ---------- */
+const st = { info: {}, party: {}, timeline: null, ceremony: null, toasts: null, blessing: null, songs: {} };
+const getP = p => p.split(".").reduce((o, k) => o?.[k], st);
+function setP(p, v) { const ks = p.split("."), last = ks.pop(); let o = st; for (const k of ks) { if (!o[k] || typeof o[k] !== "object") o[k] = {}; o = o[k]; } o[last] = v; }
+
 let ref = null;
-const pend = {};      // field path -> value waiting to be written
+const pend = {};
 let timer = null, saving = 0, chain = Promise.resolve();
 const setStatus = t => { $("#status").textContent = t; };
-
-/* ---------- saving ---------- */
+let songsLegacy = false;   // planners made by the first version stored songs as a list
 function flush() {
   const data = { ...pend };
+  if (songsLegacy && Object.keys(data).some(k => k.startsWith("songs."))) {
+    for (const k of Object.keys(data)) if (k.startsWith("songs.")) delete data[k];
+    data.songs = clone(st.songs); songsLegacy = false;
+  }
   for (const k in pend) delete pend[k];
   if (!Object.keys(data).length) return;
   saving++; setStatus("Saving…");
@@ -31,15 +42,13 @@ function flush() {
     saving--; if (!saving) setStatus("All changes saved · " + new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }));
   }).catch(() => { saving--; setStatus("Couldn't save just now. Check your connection — your last change may not have stuck."); });
 }
-function put(path, value, delay = 600) {
-  pend[path] = value; clearTimeout(timer); timer = setTimeout(flush, delay); hero();
-}
-function setField(group, k, v, delay) { st[group][k] = v; put(group + "." + k, v, delay); }
-const clone = a => a.map(r => ({ ...r }));
+function put(path, value, delay = 600) { setP(path, value); pend[path] = clone(value); clearTimeout(timer); timer = setTimeout(flush, delay); hero(); }
 
 /* ---------- simple fields ---------- */
-document.querySelectorAll("[data-k]").forEach(el => el.addEventListener("input", () => setField("info", el.dataset.k, el.value)));
-document.querySelectorAll("[data-p]").forEach(el => el.addEventListener("input", () => setField("party", el.dataset.p, el.value)));
+document.querySelectorAll("[data-k],[data-p]").forEach(el => el.addEventListener("input", () => {
+  if (el.dataset.num) { const v = el.value.replace(/\D/g, "").slice(0, +el.dataset.num); if (v !== el.value) el.value = v; }
+  el.dataset.k ? put("info." + el.dataset.k, el.value) : put("party." + el.dataset.p, el.value);
+}));
 function fillFields() {
   document.querySelectorAll("[data-k]").forEach(el => { if (el !== document.activeElement) el.value = st.info[el.dataset.k] ?? ""; });
   document.querySelectorAll("[data-p]").forEach(el => { if (el !== document.activeElement) el.value = st.party[el.dataset.p] ?? ""; });
@@ -55,95 +64,117 @@ function bindChips(id, key) {
     const b = e.target.closest(".chip"); if (!b) return;
     const g = b.dataset.g, cur = [...(st.info[key] || [])], i = cur.indexOf(g);
     i < 0 ? cur.push(g) : cur.splice(i, 1);
-    b.setAttribute("aria-pressed", i < 0); setField("info", key, cur, 0);
+    b.setAttribute("aria-pressed", i < 0); put("info." + key, cur, 0);
   });
 }
 
-/* ---------- row lists ---------- */
+/* ---------- ceremony yes / no ---------- */
+function renderCer() {
+  const v = st.info.ceremony || "";
+  document.querySelectorAll("#cerAsk .chip").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === v));
+  $("#cerCard").hidden = v !== "yes";
+}
+$("#cerAsk").addEventListener("click", e => { const b = e.target.closest(".chip"); if (!b) return; put("info.ceremony", b.dataset.v, 0); renderCer(); });
+
+/* ---------- role picker (dropdown + "Other" box) ---------- */
+function rolePick(f, val, opts, label) {
+  const custom = val && !opts.includes(val);
+  const sel = custom ? "__other" : (val || opts[0]);
+  return `<select class="sm2" data-role="${f}" aria-label="${esc(label)} role">${opts.map(o => `<option${o === sel ? " selected" : ""}>${esc(o)}</option>`).join("")}<option value="__other"${custom ? " selected" : ""}>Other (type it)</option></select>`
+    + (custom ? `<input class="sm2" data-f="${f}" value="${esc(val === "__other" ? "" : val)}" placeholder="Type the role" aria-label="${esc(label)} custom role">` : "");
+}
+const inp = (f, v, ph, label, cls = "", type = "text") => `<input type="${type}" class="${cls}" data-f="${f}" value="${esc(v)}" placeholder="${esc(ph)}" aria-label="${esc(label)}">`;
+
+/* ---------- list specs ---------- */
+const LISTS = {
+  "party.pairs": {
+    box: "#pairs", def: () => Array.from({ length: 4 }, () => ({ id: uid(), bRole: "Bridesmaid", b: "", bs: "", gRole: "Groomsman", g: "", gs: "" })),
+    blank: () => ({ bRole: "Bridesmaid", b: "", bs: "", gRole: "Groomsman", g: "", gs: "" }),
+    row: (r, i) => `<div class="pairc"><div>${rolePick("bRole", r.bRole, ROLES.b, "Bride side " + (i + 1))}${inp("b", r.b, "Name", "Bride side name " + (i + 1))}${inp("bs", r.bs, "Say it like…", "Pronunciation", "say")}</div>
+      <div>${rolePick("gRole", r.gRole, ROLES.g, "Groom side " + (i + 1))}${inp("g", r.g, "Name", "Groom side name " + (i + 1))}${inp("gs", r.gs, "Say it like…", "Pronunciation", "say")}</div></div>`,
+  },
+  "party.bHonor": {
+    box: "#bHonor", def: () => [{ id: uid(), role: "Maid of honor", name: "", say: "" }, { id: uid(), role: "Matron of honor", name: "", say: "" }],
+    blank: () => ({ role: "Maid of honor", name: "", say: "" }),
+    row: (r, i) => `${rolePick("role", r.role, ROLES.bh, "Honor attendant " + (i + 1))}${inp("name", r.name, "Name", "Name")}${inp("say", r.say, "Say it like…", "Pronunciation", "say")}`,
+  },
+  "party.gHonor": {
+    box: "#gHonor", def: () => [{ id: uid(), role: "Best man", name: "", say: "" }, { id: uid(), role: "Best man", name: "", say: "" }],
+    blank: () => ({ role: "Best man", name: "", say: "" }),
+    row: (r, i) => `${rolePick("role", r.role, ROLES.gh, "Best man " + (i + 1))}${inp("name", r.name, "Name", "Name")}${inp("say", r.say, "Say it like…", "Pronunciation", "say")}`,
+  },
+  "ceremony": {
+    box: "#cers", def: () => CER0.map(n => ({ id: uid(), name: n, song: "", link: "", note: "" })),
+    blank: () => ({ name: "", song: "", link: "", note: "" }),
+    row: (r, i) => `${inp("name", r.name, "Moment", "Moment " + (i + 1))}<div class="ln">${inp("song", r.song, "Artist – song", "Song")}${inp("link", r.link, "YouTube link (optional)", "Song link", "lk")}</div>${inp("note", r.note, "Notes (optional)", "Notes", "nt")}`,
+  },
+  "timeline": {
+    box: "#evs", def: () => EV0.map(n => ({ id: uid(), name: n, time: "", song: "", link: "", note: "" })),
+    blank: () => ({ name: "", time: "", song: "", link: "", note: "" }),
+    row: (r, i) => `<div class="ln t">${inp("name", r.name, "Moment", "Moment " + (i + 1))}${inp("time", r.time, "", "Start time", "", "time")}</div><div class="ln">${inp("song", r.song, "Artist – song", "Song")}${inp("link", r.link, "YouTube link (optional)", "Song link", "lk")}</div>${inp("note", r.note, "Notes (optional)", "Notes", "nt")}`,
+  },
+  "toasts": { box: "#toasts", min: 3, blank: () => ({ name: "" }), row: (r, i) => inp("name", r.name, "Name", "Toast speaker " + (i + 1)) },
+  "blessing": { box: "#blessing", min: 1, blank: () => ({ name: "" }), row: (r, i) => inp("name", r.name, "Name", "Blessing " + (i + 1)) },
+};
+for (const [l, n] of [["dinner", 10], ["dance", 10], ["dnp", 3]]) LISTS["songs." + l] = {
+  box: "#s-" + l, min: n, cnt: "#cnt-" + l, blank: () => ({ artist: "", title: "", link: "" }),
+  row: (r, i) => `<div class="ln s3">${inp("artist", r.artist, "Artist", "Artist " + (i + 1), "sm2")}${inp("title", r.title, "Song title", "Song title " + (i + 1), "sm2")}${inp("link", r.link, "YouTube link (optional)", "Link " + (i + 1), "sm2 lk")}</div>`,
+};
+
+/* ---------- generic list engine ---------- */
 const inside = box => box.contains(document.activeElement);
 const dirty = {};
-const ctl = (i, n) => `<div class="ctl"><button class="ic" type="button" data-a="up" aria-label="Move up" ${i === 0 ? "disabled" : ""}>↑</button><button class="ic" type="button" data-a="dn" aria-label="Move down" ${i === n - 1 ? "disabled" : ""}>↓</button><button class="ic" type="button" data-a="rm" aria-label="Remove">×</button></div>`;
-function renderPairs(force) {
-  const box = $("#pairs"); if (!force && inside(box)) { dirty.pairs = 1; return; }
-  const p = st.party.pairs || defPairs();
-  box.innerHTML = p.map((r, i) => `<div class="row pair" data-i="${i}"><div class="num">${i + 1}</div>
-   <div><input data-f="b" value="${esc(r.b)}" aria-label="Bridesmaid ${i + 1}" placeholder="Bridesmaid"><input class="say" data-f="bs" value="${esc(r.bs)}" placeholder="Say it like…" aria-label="Bridesmaid ${i + 1} pronunciation"></div>
-   <div class="g"><input data-f="g" value="${esc(r.g)}" aria-label="Groomsman ${i + 1}" placeholder="Groomsman"><input class="say" data-f="gs" value="${esc(r.gs)}" placeholder="Say it like…" aria-label="Groomsman ${i + 1} pronunciation"></div>
-   ${ctl(i, p.length)}</div>`).join("");
+const ctl = (i, n, ph) => `<div class="ctl"><button class="ic" type="button" data-a="up" aria-label="Move up" ${i === 0 || ph ? "disabled" : ""}>↑</button><button class="ic" type="button" data-a="dn" aria-label="Move down" ${i >= n - 1 || ph ? "disabled" : ""}>↓</button><button class="ic" type="button" data-a="rm" aria-label="Remove" ${ph ? "disabled" : ""}>×</button></div>`;
+function items(path) { const s = LISTS[path]; return getP(path) || (s.def ? s.def() : []); }
+function own(path) { let L = getP(path); if (!L) { L = items(path); setP(path, L); } return L; }
+function render(path, force) {
+  const s = LISTS[path], box = $(s.box);
+  if (!force && inside(box)) { dirty[path] = 1; return; }
+  const L = items(path), n = Math.max(L.length, s.min || 0);
+  let h = "";
+  for (let i = 0; i < n; i++) { const ph = i >= L.length, r = ph ? s.blank() : L[i];
+    h += `<div class="lrow${ph ? " ph" : ""}" data-i="${i}"><div class="num">${i + 1}</div><div class="rf">${s.row(r, i)}</div>${ctl(i, L.length, ph)}</div>`; }
+  box.innerHTML = h;
+  if (s.cnt) { const c = L.filter(r => r.artist || r.title || r.link).length; $(s.cnt).textContent = c ? c + (c === 1 ? " song" : " songs") : ""; }
 }
-function renderRows(kind, force) {
-  const box = $(kind === "timeline" ? "#evs" : "#cers"); if (!force && inside(box)) { dirty[kind] = 1; return; }
-  const list = st[kind] || (kind === "timeline" ? defEv() : defCer());
-  box.innerHTML = list.map((r, i) => `<div class="row ${kind === "timeline" ? "ev" : "cer"}" data-i="${i}"><div class="num">${i + 1}</div>
-   <input data-f="name" value="${esc(r.name)}" aria-label="Moment ${i + 1}">
-   ${kind === "timeline" ? `<input type="time" data-f="time" value="${esc(r.time)}" aria-label="Start time for ${esc(r.name)}">` : ""}
-   <input data-f="song" value="${esc(r.song)}" placeholder="Artist – song" aria-label="Song for ${esc(r.name)}">
-   ${ctl(i, list.length)}</div>`).join("");
-}
-function getList(kind) {
-  if (kind === "pairs") { if (!st.party.pairs) st.party.pairs = defPairs(); return st.party.pairs; }
-  if (!st[kind]) st[kind] = kind === "timeline" ? defEv() : defCer(); return st[kind];
-}
-function saveList(kind) {
-  if (kind === "pairs") put("party.pairs", clone(st.party.pairs), 500);
-  else put(kind, clone(st[kind]), 500);
-}
-const rerender = (kind, force) => kind === "pairs" ? renderPairs(force) : renderRows(kind, force);
-function bindRows(kind, sel, addSel, blank) {
-  const box = $(sel);
+function save(path) { put(path, own(path), 500); }
+function bindList(path) {
+  const s = LISTS[path], box = $(s.box);
+  const rowAt = (i) => { const L = own(path); while (L.length <= i) L.push({ id: uid(), ...s.blank() }); return L; };
   box.addEventListener("input", e => {
-    const f = e.target.dataset.f; if (!f) return;
-    const i = +e.target.closest(".row").dataset.i, L = getList(kind);
-    L[i] = { ...L[i], [f]: e.target.value }; saveList(kind);
+    const el = e.target, f = el.dataset.f; if (!f) return;
+    const i = +el.closest(".lrow").dataset.i, L = rowAt(i);
+    L[i] = { ...L[i], [f]: el.value }; save(path);
+    if (el.closest(".lrow").classList.contains("ph")) { el.closest(".lrow").classList.remove("ph"); el.closest(".lrow").querySelectorAll(".ic").forEach(b => b.disabled = false); }
+    if (s.cnt) { const c = L.filter(r => r.artist || r.title || r.link).length; $(s.cnt).textContent = c ? c + (c === 1 ? " song" : " songs") : ""; }
+  });
+  box.addEventListener("change", e => {
+    const el = e.target, f = el.dataset.role; if (!f) return;
+    const i = +el.closest(".lrow").dataset.i, L = rowAt(i);
+    L[i] = { ...L[i], [f]: el.value === "__other" ? "__other" : el.value }; save(path); render(path, true);
+    const row = box.querySelector(`.lrow[data-i="${i}"]`);
+    (el.value === "__other" ? row?.querySelector(`input[data-f="${f}"]`) : row?.querySelector(`select[data-role="${f}"]`))?.focus();
   });
   box.addEventListener("click", e => {
-    const b = e.target.closest("[data-a]"); if (!b) return;
-    const a = b.dataset.a, i = +b.closest(".row").dataset.i, L = getList(kind);
+    const b = e.target.closest("[data-a]"); if (!b || b.disabled) return;
+    const a = b.dataset.a, i = +b.closest(".lrow").dataset.i, L = own(path);
     let j = i;
     if (a === "rm") { L.splice(i, 1); j = Math.min(i, L.length - 1); }
-    else { j = a === "up" ? i - 1 : i + 1; if (j < 0 || j >= L.length) return;[L[i], L[j]] = [L[j], L[i]]; }
-    saveList(kind); rerender(kind, true);
-    const nb = box.querySelector(`.row[data-i="${j}"] [data-a="${a}"]`); nb && !nb.disabled && nb.focus();
+    else { j = a === "up" ? i - 1 : i + 1; if (j < 0 || j >= L.length) return; [L[i], L[j]] = [L[j], L[i]]; }
+    save(path); render(path, true);
+    const nb = box.querySelector(`.lrow[data-i="${j}"] [data-a="${a}"]`); nb && !nb.disabled && nb.focus();
   });
-  box.addEventListener("focusout", () => setTimeout(() => { if (dirty[kind] && !inside(box)) { dirty[kind] = 0; rerender(kind); } }, 0));
-  $(addSel).addEventListener("click", () => {
-    getList(kind).push({ id: uid(), ...blank }); saveList(kind); rerender(kind, true);
-    const rows = box.querySelectorAll(".row"); rows[rows.length - 1]?.querySelector("input")?.focus();
-  });
-}
-
-/* ---------- songs ---------- */
-function saveSongs(delay = 600) { put("songs", clone(st.songs), delay); }
-document.querySelectorAll("[data-list]").forEach(c => {
-  c.insertAdjacentHTML("beforeend", `<form class="sf"><input name="a" placeholder="Artist" aria-label="Artist"><input name="t" placeholder="Song title or link" aria-label="Song title"><button class="btn" type="submit">Add</button></form><ul class="sl"></ul>`);
-  const f = c.querySelector("form"), list = c.dataset.list, ul = c.querySelector("ul");
-  f.addEventListener("submit", e => {
-    e.preventDefault(); const a = f.a.value.trim(), t = f.t.value.trim(); if (!a && !t) return;
-    st.songs.push({ id: uid(), list, artist: a, title: t }); f.reset(); f.a.focus(); saveSongs(0); renderSongs(true);
-  });
-  ul.addEventListener("input", e => {
-    const li = e.target.closest("li"), k = e.target.dataset.f; if (!li || !k) return;
-    const s = st.songs.find(x => x.id === li.dataset.id); if (s) { s[k] = e.target.value; saveSongs(); }
-  });
-  ul.addEventListener("click", e => {
-    const b = e.target.closest("[data-a=rm]"); if (!b) return;
-    st.songs = st.songs.filter(s => s.id !== b.closest("li").dataset.id); saveSongs(0); renderSongs(true);
-  });
-  ul.addEventListener("focusout", () => setTimeout(() => { if (dirty.songs && !inside(ul)) { dirty.songs = 0; renderSongs(); } }, 0));
-});
-function renderSongs(force) {
-  document.querySelectorAll("[data-list]").forEach(c => {
-    const ul = c.querySelector("ul"); if (!force && inside(ul)) { dirty.songs = 1; return; }
-    const items = st.songs.filter(s => s.list === c.dataset.list);
-    c.querySelector(".cnt").textContent = items.length ? items.length + (items.length === 1 ? " song" : " songs") : "";
-    ul.innerHTML = items.length ? items.map(s => `<li data-id="${esc(s.id)}"><input data-f="artist" value="${esc(s.artist)}" aria-label="Artist"><input data-f="title" value="${esc(s.title)}" aria-label="Song"><button class="ic" type="button" data-a="rm" aria-label="Remove song">×</button></li>`).join("")
-      : `<li class="empty" style="display:block">No songs yet.</li>`;
+  box.addEventListener("focusout", () => setTimeout(() => { if (dirty[path] && !inside(box)) { dirty[path] = 0; render(path); } }, 0));
+  document.querySelector(`[data-add="${path}"]`)?.addEventListener("click", () => {
+    const L = own(path), n = Math.max(L.length, s.min || 0);
+    rowAt(n); save(path); render(path, true);
+    box.querySelector(`.lrow[data-i="${n}"] input, .lrow[data-i="${n}"] select`)?.focus();
   });
 }
 
 /* ---------- header: name, countdown, progress ---------- */
 function hero() {
-  const i = st.info, p = st.party;
+  const i = st.info;
   $("#hName").textContent = i.couple?.trim() || "Your wedding plan";
   const meta = []; let d = null;
   if (i.date) { const [y, m, dd] = i.date.split("-").map(Number); d = new Date(y, m - 1, dd); meta.push(d.toLocaleDateString([], { weekday: "long", month: "long", day: "numeric", year: "numeric" })); }
@@ -155,47 +186,13 @@ function hero() {
     $("#hDays").textContent = n === 0 ? "Today" : String(Math.abs(n));
     $("#hDaysL").textContent = n > 1 ? "days to go" : n === 1 ? "day to go" : n === 0 ? "is the day" : "days since the wedding";
   } else { $("#hDays").textContent = "–"; $("#hDaysL").textContent = "days to go"; }
-  const pairs = p.pairs || [], ev = st.timeline || [];
-  const checks = [i.couple, i.date, i.time, i.location, i.coordinator, (i.dinnerGenres || []).length || i.dinnerOther, (i.partyGenres || []).length || i.partyOther,
-    p.bParents || p.gParents, pairs.some(r => r.b || r.g), p.moh || p.bestMan, p.announce, ev.some(r => r.time), ev.some(r => r.song),
-    st.songs.some(s => s.list === "dinner"), st.songs.some(s => s.list === "dance")];
-  const pct = Math.round(100 * checks.filter(Boolean).length / checks.length);
+  const pct = window.cvWord ? window.cvWord.progress(st) : 0;
   $("#hPct").textContent = pct + "%"; $("#hBar").style.width = pct + "%";
 }
 function renderAll() {
-  fillFields(); chips("#g-dinner", DIN, "dinnerGenres"); chips("#g-party", PAR, "partyGenres");
-  renderPairs(); renderRows("timeline"); renderRows("ceremony"); renderSongs(); hero();
+  fillFields(); chips("#g-dinner", DIN, "dinnerGenres"); chips("#g-party", PAR, "partyGenres"); renderCer();
+  for (const p in LISTS) render(p); hero();
 }
-
-/* ---------- printable day-of sheet ---------- */
-function sheet() {
-  const i = st.info, p = st.party, e = esc, ev = st.timeline || defEv(), ce = st.ceremony || [];
-  const nm = (n, s) => e(n) + (s ? ` <em>(say: ${e(s)})</em>` : "");
-  const songs = l => { const it = st.songs.filter(s => s.list === l); return it.length ? `<ol>${it.map(s => `<li>${e(s.artist)}${s.artist && s.title ? " – " : ""}${e(s.title)}</li>`).join("")}</ol>` : "<p>None</p>"; };
-  return `<!doctype html><html><head><meta charset="utf-8"><title>${e(i.couple || "Wedding")} – day-of sheet</title><style>
-body{font:12pt/1.4 Georgia,serif;color:#111;max-width:7.5in;margin:.4in auto}h1{margin:0}h2{border-bottom:2px solid #e8262c;color:#e8262c;margin-top:22px;font-size:15pt}
-table{width:100%;border-collapse:collapse}td,th{border:1px solid #bbb;padding:5px 7px;text-align:left;vertical-align:top}th{background:#f3f3f3}em{color:#555}.cols{columns:2;column-gap:24px}
-img{height:56px}@media print{h2{break-after:avoid}tr{break-inside:avoid}}</style></head><body>
-<img src="${new URL("logo.png", location.href)}" onerror="this.remove()" alt="">
-<p style="margin:0;color:#e8262c">Clean Vibes Entertainment · Wedding music planner</p><h1>${e(i.couple || "")}</h1>
-<table style="margin-top:10px"><tr><th>Date &amp; time</th><td>${e(i.date || "")} ${e(i.time || "")}</td><th>Guests</th><td>${e(i.guests || "")}</td></tr>
-<tr><th>Location</th><td colspan="3">${e(i.location || "")}</td></tr><tr><th>Coordinator</th><td colspan="3">${e(i.coordinator || "")} ${e(i.coordPhone || "")}</td></tr></table>
-<h2>Music</h2><p><b>Dinner:</b> ${e([...(i.dinnerGenres || []), i.dinnerOther].filter(Boolean).join(", "))}<br><b>Party:</b> ${e([...(i.partyGenres || []), i.partyOther].filter(Boolean).join(", "))}</p>${i.notes ? `<p><b>Notes:</b> ${e(i.notes)}</p>` : ""}
-<h2>Introductions (in order)</h2><table><tr><th>Bride side</th><th>Groom side</th></tr>
-<tr><td>Grandparents: ${e(p.bGrand || "")}</td><td>Grandparents: ${e(p.gGrand || "")}</td></tr><tr><td>Parents: ${e(p.bParents || "")}</td><td>Parents: ${e(p.gParents || "")}</td></tr>
-${(p.pairs || []).filter(r => r.b || r.g).map((r, k) => `<tr><td>${k + 1}. ${nm(r.b, r.bs)}</td><td>${nm(r.g, r.gs)}</td></tr>`).join("")}
-<tr><td>Maid/matron of honor: ${nm(p.moh, p.mohSay)}</td><td>Best man: ${nm(p.bestMan, p.bestManSay)}</td></tr>
-<tr><td colspan="2"><b>Announce the couple as:</b> ${e(p.announce || "")}</td></tr></table>
-<h2>Reception order of events</h2><table><tr><th>#</th><th>Moment</th><th>Time</th><th>Artist / song</th></tr>${ev.map((r, k) => `<tr><td>${k + 1}</td><td>${e(r.name)}</td><td>${e(r.time)}</td><td>${e(r.song)}</td></tr>`).join("")}</table>
-${ce.some(r => r.song) ? `<h2>Ceremony music</h2><table><tr><th>#</th><th>Moment</th><th>Artist / song</th></tr>${ce.map((r, k) => `<tr><td>${k + 1}</td><td>${e(r.name)}</td><td>${e(r.song)}</td></tr>`).join("")}</table>` : ""}
-<h2>Dinner &amp; general songs</h2><div class="cols">${songs("dinner")}</div><h2>Dance requests</h2><div class="cols">${songs("dance")}</div><h2>Do not play</h2><div class="cols">${songs("dnp")}</div>
-<script>window.onload=()=>setTimeout(()=>print(),300)<\/script></body></html>`;
-}
-$("#dl").addEventListener("click", () => {
-  const w = window.open("", "_blank");
-  if (!w) { setStatus("Allow pop-ups for this site to print the day-of sheet."); return; }
-  w.document.open(); w.document.write(sheet()); w.document.close();
-});
 
 $("#word").addEventListener("click", async () => {
   try { await window.cvWord.download(st); } catch { setStatus("Couldn't make the Word doc. Try again."); }
@@ -203,12 +200,10 @@ $("#word").addEventListener("click", async () => {
 
 /* ---------- sign-in gate and live connection ---------- */
 bindChips("#g-dinner", "dinnerGenres"); bindChips("#g-party", "partyGenres");
-bindRows("pairs", "#pairs", "#addPair", { b: "", bs: "", g: "", gs: "" });
-bindRows("timeline", "#evs", "#addEv", { name: "", time: "", song: "" });
-bindRows("ceremony", "#cers", "#addCer", { name: "", song: "" });
+for (const p in LISTS) bindList(p);
 
 const params = new URLSearchParams(location.search);
-let code = (params.get("w") || "").trim();
+const code = (params.get("w") || "").trim();
 if (code) $("#codeBox").hidden = true;
 const okKey = c => "cv-ok-" + c;
 const remembered = c => { try { return sessionStorage.getItem(okKey(c)) === "1"; } catch { return false; } };
@@ -232,21 +227,19 @@ function start(c) {
   onSnapshot(ref, s => {
     if (!s.exists()) { setStatus("This planner has been closed."); return; }
     if (s.metadata.hasPendingWrites) return;
-    const d = s.data();
-    st.info = { ...(d.info || {}) }; st.party = { ...(d.party || {}) };
-    st.timeline = d.timeline ? clone(d.timeline) : null; st.ceremony = d.ceremony ? clone(d.ceremony) : null;
-    st.songs = clone(d.songs || []);
-    for (const k in pend) {           // keep edits not yet sent
-      const [g, f] = k.split(".");
-      if (f) st[g][f] = pend[k]; else st[g] = pend[k];
-    }
+    const d = clone(s.data());
+    st.info = d.info || {}; st.party = d.party || {};
+    st.timeline = d.timeline || null; st.ceremony = d.ceremony || null;
+    st.toasts = d.toasts || null; st.blessing = d.blessing || null;
+    songsLegacy = Array.isArray(d.songs);
+    st.songs = (d.songs && !songsLegacy) ? d.songs : {};
+    for (const k in pend) setP(k, clone(pend[k]));   // keep edits not yet sent
     renderAll();
     if (!saving && !Object.keys(pend).length) setStatus("Up to date · changes save automatically");
   }, () => setStatus("Lost the connection. Reload the page to keep editing."));
 }
 $("#gf").addEventListener("submit", e => {
   e.preventDefault();
-  const c = code || $("#g-code").value.trim();
-  open(c, $("#g-pin").value);
+  open(code || $("#g-code").value.trim(), $("#g-pin").value);
 });
 if (code && remembered(code)) open(code, null);

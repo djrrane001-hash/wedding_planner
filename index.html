@@ -37,7 +37,7 @@
 </header>
 
 <nav class="scroll" aria-label="Sections">
- <a href="#details">Details</a><a href="#vibe">Music vibe</a><a href="#party">Wedding party</a><a href="#order">Reception order</a><a href="#ceremony">Ceremony</a><a href="#requests">Song requests</a><a href="#dnp">Do not play</a>
+ <a href="#details">Details</a><a href="#vibe">Music vibe</a><a href="#party">Wedding party</a><a href="#ceremony">Ceremony</a><a href="#order">Reception order</a><a href="#requests">Song requests</a><a href="#dnp">Do not play</a>
 </nav>
 
 <main id="app">
@@ -48,10 +48,11 @@
   <div><label for="f-couple">Bride &amp; groom names</label><input id="f-couple" data-k="couple" autocomplete="off"></div>
   <div><label for="f-date">Event date</label><input id="f-date" type="date" data-k="date"></div>
   <div><label for="f-time">Start time</label><input id="f-time" type="time" data-k="time"></div>
-  <div><label for="f-guests">Expected guests</label><input id="f-guests" inputmode="numeric" data-k="guests"></div>
-  <div><label for="f-loc">Event location (venue and address)</label><input id="f-loc" data-k="location"></div>
+  <div><label for="f-guests">Expected guests</label><input id="f-guests" data-k="guests" data-num="5" inputmode="numeric" placeholder="Numbers only"></div>
+  <div><label for="f-loc">Venue name</label><input id="f-loc" data-k="location"></div>
+  <div><label for="f-addr">Venue address</label><input id="f-addr" data-k="venueAddress" autocomplete="street-address"></div>
   <div><label for="f-coord">Event coordinator</label><input id="f-coord" data-k="coordinator"></div>
-  <div><label for="f-cphone">Coordinator phone</label><input id="f-cphone" type="tel" data-k="coordPhone"></div>
+  <div><label for="f-cphone">Coordinator phone</label><input id="f-cphone" data-k="coordPhone" data-num="15" inputmode="tel" placeholder="Numbers only"></div>
  </div>
 </div></section>
 
@@ -79,57 +80,61 @@
    <label for="p-gpar" style="margin-top:12px">Groom's parents</label><input id="p-gpar" data-p="gParents"></div>
  </div>
  <div class="card" style="margin-top:20px">
-  <h3>Bridesmaids &amp; groomsmen, in walking order</h3>
-  <div class="heads pair"><span></span><span>Bridesmaid</span><span>Groomsman</span><span></span></div>
+  <h3>Wedding party pairs, in walking order</h3>
+  <p class="hint" style="margin:0 0 6px">Pick each person's role: bridesmaid, junior bridesmaid, flower girl, groomsman, ring bearer, ring security, or type your own.</p>
   <div id="pairs"></div>
-  <button class="add" id="addPair" type="button">+ Add a pair</button>
+  <button class="add" data-add="party.pairs" type="button">+ Add a pair</button>
  </div>
  <div class="two" style="margin-top:20px">
-  <div class="card side"><label for="p-moh">Maid / matron of honor</label><input id="p-moh" data-p="moh"><input class="say" id="p-mohs" data-p="mohSay" placeholder="Say it like…" aria-label="Maid of honor pronunciation"></div>
-  <div class="card side"><label for="p-bm">Best man</label><input id="p-bm" data-p="bestMan"><input class="say" id="p-bms" data-p="bestManSay" placeholder="Say it like…" aria-label="Best man pronunciation"></div>
+  <div class="card side"><h3>Maid &amp; matron of honor</h3><div id="bHonor"></div><button class="add" data-add="party.bHonor" type="button">+ Add another</button></div>
+  <div class="card side"><h3>Best men</h3><div id="gHonor"></div><button class="add" data-add="party.gHonor" type="button">+ Add another</button></div>
  </div>
  <div class="card" style="margin-top:20px"><label for="p-ann">The two of you, exactly as you want to be announced</label><input id="p-ann" data-p="announce" placeholder="For example: Mr. and Mrs. Jordan Smith"></div>
 </div></section>
 
-<section id="order" class="band"><div class="wrap">
- <h2>Reception order of events</h2>
- <p class="lead">Put the moments in the order they'll happen. Use the arrows to move a moment, the × to remove one you're skipping, and add any we missed.</p>
- <div class="card">
-  <div class="heads ev"><span></span><span>Moment</span><span>Start time</span><span>Artist / song</span><span></span></div>
-  <div id="evs"></div>
-  <button class="add" id="addEv" type="button">+ Add a moment</button>
+<section id="ceremony" class="band"><div class="wrap">
+ <h2>Ceremony music</h2>
+ <p class="lead">Is Clean Vibes playing music for your ceremony?</p>
+ <div class="chips" id="cerAsk"><button type="button" class="chip" data-v="yes" aria-pressed="false">Yes, play our ceremony</button><button type="button" class="chip" data-v="no" aria-pressed="false">No, just the reception</button></div>
+ <div class="card" id="cerCard" hidden>
+  <p class="hint" style="margin:0 0 6px">Want a specific version of a song? Paste its YouTube link in the link box.</p>
+  <div id="cers"></div>
+  <button class="add" data-add="ceremony" type="button">+ Add a moment</button>
  </div>
 </div></section>
 
-<section id="ceremony" class="band"><div class="wrap">
- <h2>Ceremony music <span style="font-size:.55em;color:var(--mute)">(optional)</span></h2>
- <p class="lead">Only if we're playing your ceremony. Leave it blank if not.</p>
+<section id="order" class="band"><div class="wrap">
+ <h2>Reception order of events</h2>
+ <p class="lead">Put the moments in the order they'll happen. Use the arrows to move a moment, the × to remove one you're skipping, and add any we missed. For estimated times, allow about 5 minutes per moment. Want a specific version of a song? Find it on YouTube and paste the link in the link box.</p>
  <div class="card">
-  <div class="heads cer"><span></span><span>Moment</span><span>Artist / song</span><span></span></div>
-  <div id="cers"></div>
-  <button class="add" id="addCer" type="button">+ Add a moment</button>
+  <div id="evs"></div>
+  <button class="add" data-add="timeline" type="button">+ Add a moment</button>
+ </div>
+ <div class="two" style="margin-top:20px">
+  <div class="card"><h3>Toasts, in speaking order</h3><div id="toasts"></div><button class="add" data-add="toasts" type="button">+ Add a speaker</button></div>
+  <div class="card"><h3>Prayer or blessing over the food</h3><div id="blessing"></div><button class="add" data-add="blessing" type="button">+ Add a name</button></div>
  </div>
 </div></section>
 
 <section id="requests" class="band"><div class="wrap">
  <h2>Song requests</h2>
- <p class="lead">Add the songs you'd love to hear. Paste a Spotify or YouTube link in the title box if it helps us find the right version.</p>
+ <p class="lead">Add the songs you'd love to hear. Want a specific version? Paste its YouTube link in the link box.</p>
  <div class="songs">
-  <div class="card" data-list="dinner"><h3>Dinner &amp; general <span class="cnt"></span></h3></div>
-  <div class="card" data-list="dance"><h3>Dance requests <span class="cnt"></span></h3></div>
+  <div class="card"><h3>Dinner &amp; general <span class="cnt" id="cnt-dinner"></span></h3><div id="s-dinner"></div><button class="add" data-add="songs.dinner" type="button">+ Add a song</button></div>
+  <div class="card"><h3>Dance requests <span class="cnt" id="cnt-dance"></span></h3><div id="s-dance"></div><button class="add" data-add="songs.dance" type="button">+ Add a song</button></div>
  </div>
 </div></section>
 
 <section id="dnp" class="band"><div class="wrap">
  <h2>Do not play</h2>
  <p class="lead">Songs on this list won't be played, even if a guest requests them.</p>
- <div class="card dnp" data-list="dnp" style="max-width:640px"><h3>Do not play list <span class="cnt"></span></h3></div>
+ <div class="card dnp" style="max-width:720px"><h3>Do not play list <span class="cnt" id="cnt-dnp"></span></h3><div id="s-dnp"></div><button class="add" data-add="songs.dnp" type="button">+ Add a song</button></div>
 </div></section>
 
 <section class="band"><div class="wrap foot">
  <div><h3>All set?</h3><div class="hint" style="margin:0">Once you've filled this in, we'll go over it together before the big day.</div></div>
- <div style="display:flex;flex-wrap:wrap;gap:10px"><button class="btn" id="word" type="button">Download Word doc</button><button class="btn" id="dl" type="button" style="background:var(--wine)">Print day-of sheet</button></div>
- <p class="hint" style="flex-basis:100%;margin:0">The Word doc opens in Microsoft Word or Google Docs. For Google Docs, upload it to Google Drive and choose Open with → Google Docs.</p>
+ <div><button class="btn" id="word" type="button">Download Word doc</button>
+ <p class="hint" style="margin:8px 0 0">Opens in Microsoft Word or Google Docs. For Google Docs, upload it to Google Drive and choose Open with → Google Docs.</p></div>
 </div></section>
 </main>
 
