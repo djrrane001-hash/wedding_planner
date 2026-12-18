@@ -70,7 +70,7 @@ function bindChips(id, key) {
 
 /* ---------- ceremony yes / no ---------- */
 function renderCer() {
-  const v = st.info.ceremony || "";
+  const v = st.info.ceremony || "no";
   document.querySelectorAll("#cerAsk .chip").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === v));
   $("#cerCard").hidden = v !== "yes";
 }
@@ -91,23 +91,18 @@ $("#cerAsk").addEventListener("click", e => { const b = e.target.closest(".chip"
 
 /* ---------- role picker (dropdown + "Other" box) ---------- */
 function rolePick(f, val, opts, label) {
-  const custom = val && !opts.includes(val);
-  const sel = custom ? "__other" : (val || opts[0]);
-  return `<select class="sm2" data-role="${f}" aria-label="${esc(label)} role">${opts.map(o => `<option${o === sel ? " selected" : ""}>${esc(o)}</option>`).join("")}<option value="__other"${custom ? " selected" : ""}>Other (type it)</option></select>`
-    + (custom ? `<input class="sm2" data-f="${f}" value="${esc(val === "__other" ? "" : val)}" placeholder="Type the role" aria-label="${esc(label)} custom role">` : "");
+  const v = val === "__other" ? "" : (val ?? opts[0]);
+  return `<div class="combo"><input class="sm2" data-f="${f}" value="${esc(v)}" placeholder="Role" aria-label="${esc(label)} role"><select class="sm2" data-pick="${f}" aria-label="Choose a ${esc(label)} role"><option value="" selected></option>${opts.map(o => `<option>${esc(o)}</option>`).join("")}</select></div>`;
 }
 const inp = (f, v, ph, label, cls = "", type = "text") => `<input type="${type}" class="${cls}" data-f="${f}" value="${esc(v)}" placeholder="${esc(ph)}" aria-label="${esc(label)}">`;
 
 /* ---------- list specs ---------- */
-const famRow = (who) => (r, i) => `<div class="pairc"><div><label class="mini">Bride's side</label>${inp("b", r.b, "Bride's " + who, "Bride's " + who + " " + (i + 1))}</div><div><label class="mini">Groom's side</label>${inp("g", r.g, "Groom's " + who, "Groom's " + who + " " + (i + 1))}</div></div>`;
+// (v3 family rows replaced in v4)
+const famRowUnused = (who) => (r, i) => `<div class="pairc"><div><label class="mini">Bride's side</label>${inp("b", r.b, "Bride's " + who, "Bride's " + who + " " + (i + 1))}</div><div><label class="mini">Groom's side</label>${inp("g", r.g, "Groom's " + who, "Groom's " + who + " " + (i + 1))}</div></div>`;
 const LISTS = {
-  "party.grand": {
-    box: "#grand", def: () => [{ id: uid(), b: st.party.bGrand || "", g: st.party.gGrand || "" }],
-    blank: () => ({ b: "", g: "" }), row: famRow("grandparents"),
-  },
-  "party.parents": {
-    box: "#parents", def: () => [{ id: uid(), b: st.party.bParents || "", g: st.party.gParents || "" }],
-    blank: () => ({ b: "", g: "" }), row: famRow("parents"),
+  "party.family": {
+    box: "#family", blank: () => ({ b: "", g: "" }),
+    row: (r, i) => `<div class="pairc"><div><label class="mini">Bride's side</label>${inp("b", r.b, "Name and relationship", "Bride's side family " + (i + 1))}</div><div><label class="mini">Groom's side</label>${inp("g", r.g, "Name and relationship", "Groom's side family " + (i + 1))}</div></div>`,
   },
   "party.pairs": {
     box: "#pairs", def: () => Array.from({ length: 4 }, () => ({ id: uid(), bRole: "Bridesmaid", b: "", bs: "", gRole: "Groomsman", g: "", gs: "" })),
@@ -171,11 +166,11 @@ function bindList(path) {
     if (s.cnt) { const c = L.filter(r => r.artist || r.title || r.link).length; $(s.cnt).textContent = c ? c + (c === 1 ? " song" : " songs") : ""; }
   });
   box.addEventListener("change", e => {
-    const el = e.target, f = el.dataset.role; if (!f) return;
+    const el = e.target, f = el.dataset.pick; if (!f || !el.value) return;
     const i = +el.closest(".lrow").dataset.i, L = rowAt(i);
-    L[i] = { ...L[i], [f]: el.value === "__other" ? "__other" : el.value }; save(path); render(path, true);
-    const row = box.querySelector(`.lrow[data-i="${i}"]`);
-    (el.value === "__other" ? row?.querySelector(`input[data-f="${f}"]`) : row?.querySelector(`select[data-role="${f}"]`))?.focus();
+    L[i] = { ...L[i], [f]: el.value }; save(path);
+    const field = el.parentElement.querySelector(`input[data-f="${f}"]`); field.value = el.value; el.value = "";
+    el.closest(".lrow").classList.remove("ph"); field.focus();
   });
   box.addEventListener("click", e => {
     const b = e.target.closest("[data-a]"); if (!b || b.disabled) return;
@@ -255,6 +250,10 @@ function start(c) {
     st.toasts = d.toasts || null; st.blessing = d.blessing || null;
     songsLegacy = Array.isArray(d.songs);
     st.songs = (d.songs && !songsLegacy) ? d.songs : {};
+    const P = st.party;   // version 3 kept grandparents and parents as pair lists
+    for (const [list, b, g] of [["grand", "bGrand", "gGrand"], ["parents", "bParents", "gParents"]]) {
+      const r = (P[list] || [])[0]; if (r) { if (!P[b] && r.b) P[b] = r.b; if (!P[g] && r.g) P[g] = r.g; }
+    }
     for (const k in pend) setP(k, clone(pend[k]));   // keep edits not yet sent
     renderAll();
     if (!saving && !Object.keys(pend).length) setStatus("Up to date · changes save automatically");

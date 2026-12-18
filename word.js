@@ -8,17 +8,16 @@ window.cvWord = (function () {
   const EV0 = ["Wedding ceremony", "Guests arrive at reception", "Bridal party introductions", "Couple's entrance", "First dance", "Father/daughter dance", "Mother/son dance", "Dinner / prayer", "Toasts", "Cake cutting", "Bouquet toss", "Garter removal", "Garter toss", "Dancing", "Last dance"];
   const CER0 = ["Parents / grandparents walk", "Officiant / groom walk", "Bridal party entrance", "Bride entrance", "Recessional exit walk"];
   const songsOf = w => (w.songs && !Array.isArray(w.songs)) ? w.songs : {};
-  const role = (r, d) => (r && r !== "__other") ? r : d;
+  const role = (r, d) => (r === undefined || r === null) ? d : (r === "__other" ? "" : r);
   const filled = r => r.artist || r.title || r.link;
 
   function progress(w) {
     const i = w.info || {}, p = w.party || {}, ev = w.timeline || [], s = songsOf(w);
     const c = [i.couple, i.date, i.time, i.location, i.venueAddress, i.coordinator,
       (i.dinnerGenres || []).length || i.dinnerOther, (i.partyGenres || []).length || i.partyOther,
-      (p.parents || []).some(r => r.b || r.g) || p.bParents || p.gParents, (p.pairs || []).some(r => r.b || r.g),
+      p.bParents || p.gParents, (p.pairs || []).some(r => r.b || r.g),
       (p.bHonor || []).some(r => r.name) || (p.gHonor || []).some(r => r.name), p.announce,
-      ev.some(r => r.time), ev.some(r => r.song || r.link), i.ceremony,
-      (s.dinner || []).some(filled), (s.dance || []).some(filled)];
+      ev.some(r => r.time), ev.some(r => r.song || r.link),       (s.dinner || []).some(filled), (s.dance || []).some(filled)];
     return Math.round(100 * c.filter(Boolean).length / c.length);
   }
 
@@ -40,7 +39,7 @@ window.cvWord = (function () {
     const songList = key => { const it = (s[key] || []).filter(filled);
       return it.length ? it.map((x, k) => para([t(`${k + 1}. ${x.artist || ""}${x.artist && x.title ? " – " : ""}${x.title || ""}`), ...(x.link ? [t("  "), link(x.link)] : [])])) : [para(t("None", { color: "777777" }))]; };
 
-    const fam = (list, b, g) => { const L = (list || []).filter(r => r.b || r.g); return L.length ? L : [{ b: b || "", g: g || "" }]; };
+    const fam = (list, b, g) => { if (b || g) return [{ b: b || "", g: g || "" }]; const L = (list || []).filter(r => r.b || r.g); return L.length ? L : [{ b: "", g: "" }]; };
     const noteFor = k => (i[k + "On"] === "yes" || (!i[k + "On"] && i[k])) && i[k] ? [para([t("Notes: ", { bold: true }), t(i[k])])] : [];
     const kids = [];
     if (logoBytes) kids.push(new Paragraph({ children: [new ImageRun({ data: logoBytes, transformation: { width: 110, height: 110 } })] }));
@@ -51,7 +50,7 @@ window.cvWord = (function () {
       { cells: [head("Venue"), cell(i.location, { columnSpan: 3 })] },
       { cells: [head("Address"), cell(i.venueAddress, { columnSpan: 3 })] },
       { cells: [head("Coordinator"), cell([i.coordinator, i.coordPhone].filter(Boolean).join(" · "), { columnSpan: 3 })] },
-      { cells: [head("Guests"), cell(i.guests), head("Ceremony music"), cell(i.ceremony === "yes" ? "Yes" : i.ceremony === "no" ? "No" : "")] },
+      { cells: [head("Guests"), cell(i.guests), head("Ceremony music"), cell(i.ceremony === "yes" ? "Yes" : "No")] },
     ], [1800, 3000, 1800, 2400]));
 
     kids.push(h("Music"));
@@ -67,6 +66,7 @@ window.cvWord = (function () {
       { header: true, cells: [head("Bride side"), head("Groom side")] },
       ...fam(p.grand, p.bGrand, p.gGrand).map(r => ({ cells: [cell(person("Grandparents", r.b)), cell(person("Grandparents", r.g))] })),
       ...fam(p.parents, p.bParents, p.gParents).map(r => ({ cells: [cell(person("Parents", r.b)), cell(person("Parents", r.g))] })),
+      ...(p.family || []).filter(r => r.b || r.g).map(r => ({ cells: [cell(person("", r.b)), cell(person("", r.g))] })),
       ...pairs.map((r, k) => ({ cells: [cell(person(`${k + 1}. ${role(r.bRole, "Bridesmaid")}`, r.b, r.bs)), cell(person(role(r.gRole, "Groomsman"), r.g, r.gs))] })),
       ...Array.from({ length: hon }, (_, k) => ({ cells: [
         cell(bh[k] ? person(role(bh[k].role, "Maid of honor"), bh[k].name, bh[k].say) : ""),
@@ -94,8 +94,8 @@ window.cvWord = (function () {
       kids.push(para([t("Prayer / blessing: ", { bold: true }), t(bless.map(r => r.name).join(", "))]));
     }
     kids.push(h("Dinner & general songs"), ...songList("dinner"));
-    kids.push(h("Dance requests"), ...songList("dance"));
-    kids.push(h("Do not play"), ...songList("dnp"));
+    kids.push(h("Dance requests"), ...songList("dance"), ...noteFor("notesSongs"));
+    kids.push(h("Do not play"), ...songList("dnp"), ...noteFor("notesDnp"));
 
     return new Document({ creator: "Clean Vibes Entertainment", title: (i.couple || "Wedding") + " day sheet",
       styles: { default: { document: { run: { font: "Calibri", size: 22 } } } },

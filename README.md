@@ -7,6 +7,27 @@ A reusable online planning packet for Clean Vibes Entertainment. You make one pl
 
 ## Change log
 
+### Version 4 — December 18, 2026
+
+**Header**
+- The header now reads "Clean Vibes Entertainment · Wedding Music Planner", with capital M and P.
+
+**Wedding party**
+- Restored the column layout: a **Bride side** card and a **Groom side** card, each with blank grandparents and parents boxes.
+- Below them, a new **More family to introduce** section with **+ Add a pair** for step-parents, godparents and other family. It starts empty.
+- Role boxes are now **editable**. Couples can pick from the dropdown arrow or type their own, and change it any time. The "Other" option was removed because it's no longer needed.
+- Honor attendants start with two on each side: Maid of honor and Matron of honor, and two Best men.
+
+**Ceremony**
+- The buttons are flipped. **"No, just the reception"** is first and selected by default, and **"Yes, play our ceremony"** is on the right.
+
+**General notes**
+- Fixed: the Yes button on "Any general notes for this section?" didn't respond. Browsers were holding on to the old version of the page's code. Every file link now carries a version number, so phones and computers load the newest code after each update.
+- Added the notes question to **Song requests** and **Do not play**.
+
+**Word doc**
+- Shows the extra family pairs, and the song request and do-not-play notes.
+
 ### Version 3 — December 18, 2026
 
 **Wedding party**

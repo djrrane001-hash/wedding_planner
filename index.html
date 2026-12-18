@@ -4,7 +4,7 @@
 <link rel="icon" href="logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Manrope:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=4">
 </head><body>
 <div class="gate" id="gate">
  <form id="gf">
@@ -21,7 +21,7 @@
 <header class="hero band">
  <div class="wrap">
   <div>
-   <div class="brand">Clean Vibes Entertainment · Wedding music planner</div>
+   <div class="brand">Clean Vibes Entertainment · Wedding Music Planner</div>
    <h1 id="hName">Your wedding plan</h1>
    <div class="meta" id="hMeta">Add your date and venue below to get started.</div>
    <div class="stats">
@@ -71,17 +71,19 @@
 <section id="party" class="band"><div class="wrap">
  <h2>Wedding party introductions</h2>
  <p class="lead">We introduce from top to bottom: grandparents, parents, each pair in the order shown, the honor attendants, then the two of you. Add a "say it like" note for any name that's easy to get wrong.</p>
- <div class="card">
-  <h3>Grandparents</h3>
-  <p class="hint" style="margin:0 0 6px">Bride's side on the left, groom's side on the right. Add a pair for more family.</p>
-  <div id="grand"></div>
-  <button class="add" data-add="party.grand" type="button">+ Add a pair</button>
+ <div class="two">
+  <div class="card side"><h3>Bride side</h3>
+   <label for="p-bgp">Bride's grandparents</label><input id="p-bgp" data-p="bGrand">
+   <label for="p-bpar" style="margin-top:12px">Bride's parents</label><input id="p-bpar" data-p="bParents"></div>
+  <div class="card side"><h3>Groom side</h3>
+   <label for="p-ggp">Groom's grandparents</label><input id="p-ggp" data-p="gGrand">
+   <label for="p-gpar" style="margin-top:12px">Groom's parents</label><input id="p-gpar" data-p="gParents"></div>
  </div>
  <div class="card" style="margin-top:20px">
-  <h3>Parents</h3>
-  <p class="hint" style="margin:0 0 6px">Include step-parents or anyone else you'd like introduced. Add a pair for more.</p>
-  <div id="parents"></div>
-  <button class="add" data-add="party.parents" type="button">+ Add a pair</button>
+  <h3>More family to introduce</h3>
+  <p class="hint" style="margin:0 0 6px">Step-parents, godparents or anyone else. Bride's side on the left, groom's side on the right.</p>
+  <div id="family"></div>
+  <button class="add" data-add="party.family" type="button">+ Add a pair</button>
  </div>
  <div class="card" style="margin-top:20px">
   <h3>Wedding party pairs, in walking order</h3>
@@ -104,7 +106,7 @@
 <section id="ceremony" class="band"><div class="wrap">
  <h2>Ceremony music</h2>
  <p class="lead">Is Clean Vibes playing music for your ceremony?</p>
- <div class="chips" id="cerAsk"><button type="button" class="chip" data-v="yes" aria-pressed="false">Yes, play our ceremony</button><button type="button" class="chip" data-v="no" aria-pressed="false">No, just the reception</button></div>
+ <div class="chips" id="cerAsk"><button type="button" class="chip" data-v="no" aria-pressed="true">No, just the reception</button><button type="button" class="chip" data-v="yes" aria-pressed="false">Yes, play our ceremony</button></div>
  <div class="card" id="cerCard" hidden>
   <p class="hint" style="margin:0 0 6px">Want a specific version of a song? Paste its YouTube link in the link box.</p>
   <div id="cers"></div>
@@ -142,12 +144,22 @@
   <div class="card"><h3>Dinner &amp; general <span class="cnt" id="cnt-dinner"></span></h3><div id="s-dinner"></div><button class="add" data-add="songs.dinner" type="button">+ Add a song</button></div>
   <div class="card"><h3>Dance requests <span class="cnt" id="cnt-dance"></span></h3><div id="s-dance"></div><button class="add" data-add="songs.dance" type="button">+ Add a song</button></div>
  </div>
+ <div class="card gn" style="margin-top:20px">
+  <h3>Any general notes for this section?</h3>
+  <div class="chips" data-ask="notesSongs"><button type="button" class="chip" data-v="no" aria-pressed="true">No</button><button type="button" class="chip" data-v="yes" aria-pressed="false">Yes</button></div>
+  <textarea id="n-notesSongs" data-k="notesSongs" aria-label="Song request notes" placeholder="Anything else we should know about this part of your day…" hidden></textarea>
+ </div>
 </div></section>
 
 <section id="dnp" class="band"><div class="wrap">
  <h2>Do not play</h2>
  <p class="lead">Songs on this list won't be played, even if a guest requests them.</p>
  <div class="card dnp" style="max-width:720px"><h3>Do not play list <span class="cnt" id="cnt-dnp"></span></h3><div id="s-dnp"></div><button class="add" data-add="songs.dnp" type="button">+ Add a song</button></div>
+ <div class="card gn" style="margin-top:20px;max-width:720px">
+  <h3>Any general notes for this section?</h3>
+  <div class="chips" data-ask="notesDnp"><button type="button" class="chip" data-v="no" aria-pressed="true">No</button><button type="button" class="chip" data-v="yes" aria-pressed="false">Yes</button></div>
+  <textarea id="n-notesDnp" data-k="notesDnp" aria-label="Do not play notes" placeholder="Anything else we should know about this part of your day…" hidden></textarea>
+ </div>
 </div></section>
 
 <section class="band"><div class="wrap foot">
@@ -158,7 +170,7 @@
 </main>
 
 </div>
-<script src="docx.umd.js" defer></script>
-<script src="word.js" defer></script>
-<script type="module" src="planner.js"></script>
+<script src="docx.umd.js?v=4" defer></script>
+<script src="word.js?v=4" defer></script>
+<script type="module" src="planner.js?v=4"></script>
 </body></html>
