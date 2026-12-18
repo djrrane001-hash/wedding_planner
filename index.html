@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Wedding planner · Clean Vibes Entertainment</title>
+<link rel="icon" href="logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Manrope:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head><body>
+<div class="gate" id="gate">
+ <form id="gf">
+  <img class="logo" src="logo.png" alt="Clean Vibes Entertainment" onerror="this.remove()" style="margin:0 auto">
+  <h1>Your wedding planner</h1>
+  <p style="margin:0;color:var(--mute)">Clean Vibes Entertainment</p>
+  <div id="codeBox"><label for="g-code">Planner code</label><input id="g-code" autocomplete="off" autocapitalize="off"></div>
+  <div><label for="g-pin">Your wedding date</label><input id="g-pin" type="date" required></div>
+  <div class="err" id="gerr"></div>
+  <button class="btn" type="submit">Open my planner</button>
+ </form>
+</div>
+<div id="planner" hidden>
+<header class="hero band">
+ <div class="wrap">
+  <div>
+   <div class="brand">Clean Vibes Entertainment · Wedding music planner</div>
+   <h1 id="hName">Your wedding plan</h1>
+   <div class="meta" id="hMeta">Add your date and venue below to get started.</div>
+   <div class="stats">
+    <div><div class="big" id="hDays">–</div><div class="small" id="hDaysL">days to go</div></div>
+    <div><div class="big" id="hPct">0%</div><div class="small">of your packet filled in</div><div class="bar"><i id="hBar" style="width:0"></i></div></div>
+   </div>
+   <div class="status" id="status">Connecting…</div>
+  </div>
+  <div class="art">
+   <img src="logo-dark.png" alt="Clean Vibes Entertainment DJs" style="width:100%;height:auto;display:block;border-radius:12px">
+  </div>
+ </div>
+</header>
+
+<nav class="scroll" aria-label="Sections">
+ <a href="#details">Details</a><a href="#vibe">Music vibe</a><a href="#party">Wedding party</a><a href="#order">Reception order</a><a href="#ceremony">Ceremony</a><a href="#requests">Song requests</a><a href="#dnp">Do not play</a>
+</nav>
+
+<main id="app">
+<section id="details" class="band"><div class="wrap">
+ <h2>The details</h2>
+ <p class="lead">The basics your DJ needs on the day. Everything saves as you type, and you can come back any time to make changes.</p>
+ <div class="grid">
+  <div><label for="f-couple">Bride &amp; groom names</label><input id="f-couple" data-k="couple" autocomplete="off"></div>
+  <div><label for="f-date">Event date</label><input id="f-date" type="date" data-k="date"></div>
+  <div><label for="f-time">Start time</label><input id="f-time" type="time" data-k="time"></div>
+  <div><label for="f-guests">Expected guests</label><input id="f-guests" inputmode="numeric" data-k="guests"></div>
+  <div><label for="f-loc">Event location (venue and address)</label><input id="f-loc" data-k="location"></div>
+  <div><label for="f-coord">Event coordinator</label><input id="f-coord" data-k="coordinator"></div>
+  <div><label for="f-cphone">Coordinator phone</label><input id="f-cphone" type="tel" data-k="coordPhone"></div>
+ </div>
+</div></section>
+
+<section id="vibe" class="band"><div class="wrap">
+ <h2>Your music vibe</h2>
+ <p class="lead">Tap every style you'd like to hear. Pick as many as you want.</p>
+ <h3>Dinner music</h3>
+ <div class="chips" id="g-dinner"></div>
+ <div style="max-width:420px"><label for="f-dother">Other dinner styles</label><input id="f-dother" data-k="dinnerOther"></div>
+ <h3 style="margin-top:26px">Party music</h3>
+ <div class="chips" id="g-party"></div>
+ <div style="max-width:420px"><label for="f-pother">Other party styles</label><input id="f-pother" data-k="partyOther"></div>
+ <div style="margin-top:22px"><label for="f-notes">Special notes</label><textarea id="f-notes" data-k="notes" placeholder="Anything we should know: surprise moments, cultural traditions, songs that mean something to you…"></textarea></div>
+</div></section>
+
+<section id="party" class="band"><div class="wrap">
+ <h2>Wedding party introductions</h2>
+ <p class="lead">We introduce from top to bottom: grandparents, parents, each pair in the order shown, the honor attendants, then the two of you. Add a "say it like" note for any name that's easy to get wrong.</p>
+ <div class="two">
+  <div class="card side"><h3>Bride side</h3>
+   <label for="p-bgp">Bride's grandparents</label><input id="p-bgp" data-p="bGrand">
+   <label for="p-bpar" style="margin-top:12px">Bride's parents</label><input id="p-bpar" data-p="bParents"></div>
+  <div class="card side"><h3>Groom side</h3>
+   <label for="p-ggp">Groom's grandparents</label><input id="p-ggp" data-p="gGrand">
+   <label for="p-gpar" style="margin-top:12px">Groom's parents</label><input id="p-gpar" data-p="gParents"></div>
+ </div>
+ <div class="card" style="margin-top:20px">
+  <h3>Bridesmaids &amp; groomsmen, in walking order</h3>
+  <div class="heads pair"><span></span><span>Bridesmaid</span><span>Groomsman</span><span></span></div>
+  <div id="pairs"></div>
+  <button class="add" id="addPair" type="button">+ Add a pair</button>
+ </div>
+ <div class="two" style="margin-top:20px">
+  <div class="card side"><label for="p-moh">Maid / matron of honor</label><input id="p-moh" data-p="moh"><input class="say" id="p-mohs" data-p="mohSay" placeholder="Say it like…" aria-label="Maid of honor pronunciation"></div>
+  <div class="card side"><label for="p-bm">Best man</label><input id="p-bm" data-p="bestMan"><input class="say" id="p-bms" data-p="bestManSay" placeholder="Say it like…" aria-label="Best man pronunciation"></div>
+ </div>
+ <div class="card" style="margin-top:20px"><label for="p-ann">The two of you, exactly as you want to be announced</label><input id="p-ann" data-p="announce" placeholder="For example: Mr. and Mrs. Jordan Smith"></div>
+</div></section>
+
+<section id="order" class="band"><div class="wrap">
+ <h2>Reception order of events</h2>
+ <p class="lead">Put the moments in the order they'll happen. Use the arrows to move a moment, the × to remove one you're skipping, and add any we missed.</p>
+ <div class="card">
+  <div class="heads ev"><span></span><span>Moment</span><span>Start time</span><span>Artist / song</span><span></span></div>
+  <div id="evs"></div>
+  <button class="add" id="addEv" type="button">+ Add a moment</button>
+ </div>
+</div></section>
+
+<section id="ceremony" class="band"><div class="wrap">
+ <h2>Ceremony music <span style="font-size:.55em;color:var(--mute)">(optional)</span></h2>
+ <p class="lead">Only if we're playing your ceremony. Leave it blank if not.</p>
+ <div class="card">
+  <div class="heads cer"><span></span><span>Moment</span><span>Artist / song</span><span></span></div>
+  <div id="cers"></div>
+  <button class="add" id="addCer" type="button">+ Add a moment</button>
+ </div>
+</div></section>
+
+<section id="requests" class="band"><div class="wrap">
+ <h2>Song requests</h2>
+ <p class="lead">Add the songs you'd love to hear. Paste a Spotify or YouTube link in the title box if it helps us find the right version.</p>
+ <div class="songs">
+  <div class="card" data-list="dinner"><h3>Dinner &amp; general <span class="cnt"></span></h3></div>
+  <div class="card" data-list="dance"><h3>Dance requests <span class="cnt"></span></h3></div>
+ </div>
+</div></section>
+
+<section id="dnp" class="band"><div class="wrap">
+ <h2>Do not play</h2>
+ <p class="lead">Songs on this list won't be played, even if a guest requests them.</p>
+ <div class="card dnp" data-list="dnp" style="max-width:640px"><h3>Do not play list <span class="cnt"></span></h3></div>
+</div></section>
+
+<section class="band"><div class="wrap foot">
+ <div><h3>All set?</h3><div class="hint" style="margin:0">Once you've filled this in, we'll go over it together before the big day.</div></div>
+ <div style="display:flex;flex-wrap:wrap;gap:10px"><button class="btn" id="word" type="button">Download Word doc</button><button class="btn" id="dl" type="button" style="background:var(--wine)">Print day-of sheet</button></div>
+ <p class="hint" style="flex-basis:100%;margin:0">The Word doc opens in Microsoft Word or Google Docs. For Google Docs, upload it to Google Drive and choose Open with → Google Docs.</p>
+</div></section>
+</main>
+
+</div>
+<script src="docx.umd.js" defer></script>
+<script src="word.js" defer></script>
+<script type="module" src="planner.js"></script>
+</body></html>

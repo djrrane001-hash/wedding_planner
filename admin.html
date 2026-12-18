@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Planner admin · Clean Vibes Entertainment</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Manrope:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head><body>
+<div class="gate" id="login">
+ <form id="lf">
+  <img class="logo" src="logo.png" alt="Clean Vibes Entertainment" onerror="this.remove()" style="margin:0 auto">
+  <h1>DJ admin</h1>
+  <div><label for="l-email">Email</label><input id="l-email" type="email" autocomplete="username" required></div>
+  <div><label for="l-pw">Password</label><input id="l-pw" type="password" autocomplete="current-password" required></div>
+  <div class="err" id="lerr"></div>
+  <button class="btn" type="submit">Sign in</button>
+ </form>
+</div>
+<div id="admin" hidden>
+ <header class="hero band"><div class="wrap" style="grid-template-columns:1fr">
+  <div><img src="logo-dark.png" alt="Clean Vibes Entertainment DJs" style="width:160px;height:auto;display:block;margin-bottom:12px">
+  <h1>Your couples</h1><div class="meta">Make a planner for each new client, then send them their link.</div></div>
+ </div></header>
+ <section class="band"><div class="wrap">
+  <h2>New couple</h2>
+  <form id="nf" class="grid" style="margin-top:16px;align-items:end">
+   <div><label for="n-couple">Bride &amp; groom names</label><input id="n-couple" required></div>
+   <div><label for="n-date">Wedding date (their PIN)</label><input id="n-date" type="date" required></div>
+   <div><button class="btn" type="submit">Create planner</button></div>
+  </form>
+  <div class="note" id="made" hidden style="margin-top:18px"></div>
+ </div></section>
+ <section class="band admin"><div class="wrap">
+  <h2>All planners</h2>
+  <div style="overflow-x:auto;margin-top:14px"><table><thead><tr><th>Couple</th><th>Wedding date</th><th>Filled in</th><th></th></tr></thead><tbody id="rows"><tr><td colspan="4">Loading…</td></tr></tbody></table></div>
+  <p class="hint"><button class="sm" id="out" type="button">Sign out</button></p>
+ </div></section>
+</div>
+<script src="docx.umd.js" defer></script>
+<script src="word.js" defer></script>
+<script type="module" src="admin.js"></script>
+</body></html>

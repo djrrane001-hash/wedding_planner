@@ -1,0 +1,16 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Only you (the DJ) can list, create and delete planners.
+    function isDJ() {
+      return request.auth != null && request.auth.token.email == "djrrane001@gmail.com";
+    }
+    match /weddings/{id} {
+      // A couple can open only the planner whose secret code is in their link.
+      allow get: if id.size() >= 10;
+      allow list, create, delete: if isDJ();
+      // Couples can edit their planner but can't change its PIN.
+      allow update: if isDJ() || (id.size() >= 10 && request.resource.data.pin == resource.data.pin);
+    }
+  }
+}
