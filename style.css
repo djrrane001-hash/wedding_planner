@@ -106,3 +106,26 @@ label.mini{font-size:12px;font-weight:700;color:var(--mute);margin:0}
 .combo{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:4px}
 .combo select{padding:0;text-align:center;color:transparent;background:var(--field) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23888' stroke-width='2' fill='none'/%3E%3C/svg%3E") center/12px no-repeat;appearance:none;-webkit-appearance:none;cursor:pointer}
 .combo select option{color:#151515}
+/* v9 (phones only): iPhone Safari gives date and time boxes a fixed built-in width that ignores the layout. Let them shrink to fit. */
+@media(max-width:760px){
+ input[type=time],input[type=date]{-webkit-appearance:none;appearance:none;display:block;width:100%;max-width:100%;min-width:0;text-align:left}
+ input[type=time]::-webkit-date-and-time-value,input[type=date]::-webkit-date-and-time-value{text-align:left;margin:0}
+ .rf .ln.t{grid-template-columns:minmax(0,1fr) minmax(0,118px)}
+ /* centered header on phones */
+ .hero .wrap>div:first-child{text-align:center}
+ .hero .art{margin:0 auto}
+ .hero .stats{justify-content:center}
+ .hero .bar{margin-left:auto;margin-right:auto}
+ .brand .sep{display:none}
+ .brand .bl{display:block}
+}
+/* v10 (computers only): Details fits on two lines. Times and guest count take about half the width of the other boxes. */
+@media(min-width:1000px){
+ .dgrid{grid-template-columns:repeat(24,minmax(0,1fr))}
+ .dgrid>div:nth-child(1){grid-column:span 7}.dgrid>div:nth-child(2){grid-column:span 6}
+ .dgrid>div:nth-child(3),.dgrid>div:nth-child(4){grid-column:span 4}.dgrid>div:nth-child(5){grid-column:span 3}
+ .dgrid>div:nth-child(6){grid-column:span 6}.dgrid>div:nth-child(7){grid-column:span 8}
+ .dgrid>div:nth-child(8){grid-column:span 6}.dgrid>div:nth-child(9){grid-column:span 4}
+}
+/* v10: the section menu lines up with the page content on wide screens (its words start where the headings start). */
+nav.scroll{padding-left:max(2px,calc(max(5vw,16px,(100vw - 1100px) / 2) - 14px));padding-right:max(5vw,16px)}

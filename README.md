@@ -7,6 +7,50 @@ A reusable online planning packet for Clean Vibes Entertainment. You make one pl
 
 ## Change log
 
+### Version 10 — December 18, 2026
+
+**Section menu**
+- The menu bar (Details, Music vibe, Wedding party and so on) now lines up with the page content on wide screens instead of starting at the far left edge.
+
+**Word doc header**
+- The logo is twice as big.
+- The words "Clean Vibes Entertainment" were removed, since the logo already says it. The title is now just **Wedding Day Sheet**, centered and 6 points bigger (23 pt).
+
+**Details layout (computers only)**
+- The Details section now fits on two lines instead of three. Start time, End time and Expected guests take about half the width of the other boxes. Phones are unchanged.
+
+**Progress bar**
+- New couples now start at **0%**. The names and wedding date you enter when you create a planner no longer count toward it, so the bar only measures what the couple fills in. The end time now counts instead.
+
+**Admin page: ready-to-send message**
+- The message also tells couples they can share the link with their partner or wedding coordinator, and that anyone with the link can make changes once they enter the wedding date.
+- After you create a planner, the pink box still says "Planner made for [couple]". Below that is now a finished message to the couple with a **Copy message** button, ready to paste into a text or email with no edits:
+
+  > Hi [couple]!
+  >
+  > Thank you for choosing Clean Vibes Entertainment for your DJ services! We've prepared your wedding music planner, where you can share your music picks, the order of events and your wedding party introductions with us. Here's your link:
+  > [their link]
+  >
+  > To open it, use your wedding date ([date]).
+  >
+  > Feel free to share this link with your partner or your wedding coordinator. Anyone with the link can open the planner and make changes, as long as they enter your wedding date.
+  >
+  > You can fill it in on your phone or computer, and everything saves as you type, so you can come back and make changes anytime. We'll go over it together before your big day. Reach out if you have any questions!
+  >
+  > Clean Vibes Entertainment
+
+### Version 9 — December 18, 2026
+
+These changes apply to **phones only**. The computer layout is unchanged.
+
+**Time boxes**
+- Fixed the reception start-time boxes running past their border on iPhones. Safari gives time and date boxes a fixed built-in width, and they now shrink to fit their space. The date and time boxes in Details and on the sign-in screen get the same fix.
+
+**Header**
+- The logo is centered.
+- "Wedding Music Planner" moves to its own line under "Clean Vibes Entertainment".
+- The whole header is centered: the couple's names, date, countdown, progress bar and saved status.
+
 ### Version 8 — December 18, 2026
 
 **Planner**

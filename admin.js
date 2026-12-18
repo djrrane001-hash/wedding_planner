@@ -55,5 +55,26 @@ $("#nf").addEventListener("submit", async e => {
   await setDoc(doc(fs, "weddings", id), { pin: date, created: serverTimestamp(), info: { couple, date }, party: {}, songs: {} });
   e.target.reset();
   const m = $("#made"); m.hidden = false;
-  m.innerHTML = `Planner made for <b>${esc(couple)}</b>. Send them this link: <br><a href="${esc(linkFor(id))}" target="_blank" rel="noopener">${esc(linkFor(id))}</a><br>They'll open it with their wedding date (${esc(fmt(date))}).`;
+  const long = d => { const [y, mo, dd] = d.split("-").map(Number); return new Date(y, mo - 1, dd).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" }); };
+  const msg = `Hi ${couple}!
+
+Thank you for choosing Clean Vibes Entertainment for your DJ services! We've prepared your wedding music planner, where you can share your music picks, the order of events and your wedding party introductions with us. Here's your link:
+${linkFor(id)}
+
+To open it, use your wedding date (${long(date)}).
+
+Feel free to share this link with your partner or your wedding coordinator. Anyone with the link can open the planner and make changes, as long as they enter your wedding date.
+
+You can fill it in on your phone or computer, and everything saves as you type, so you can come back and make changes anytime. We'll go over it together before your big day. Reach out if you have any questions!
+
+Clean Vibes Entertainment`;
+  m.innerHTML = `<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:10px">
+    <div>Planner made for <b>${esc(couple)}</b>. Copy this message and send it to them:</div>
+    <button class="btn" id="copyMsg" type="button" style="min-height:44px;padding:10px 18px">Copy message</button></div>
+    <div id="msgText" style="white-space:pre-wrap;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;user-select:all;-webkit-user-select:all"></div>`;
+  $("#msgText").textContent = msg;
+  $("#copyMsg").addEventListener("click", async e => {
+    try { await navigator.clipboard.writeText(msg); e.target.textContent = "Copied!"; }
+    catch { const r = document.createRange(); r.selectNodeContents($("#msgText")); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); e.target.textContent = "Selected — press copy"; }
+  });
 });

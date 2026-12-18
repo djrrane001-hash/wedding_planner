@@ -14,7 +14,7 @@ window.cvWord = (function () {
 
   function progress(w) {
     const i = w.info || {}, p = w.party || {}, ev = w.timeline || [], s = songsOf(w);
-    const c = [i.couple, i.date, i.time, i.location, i.venueAddress, i.coordinator,
+    const c = [i.time, i.endTime, i.location, i.venueAddress, i.coordinator,
       (i.dinnerGenres || []).length || i.dinnerOther, (i.partyGenres || []).length || i.partyOther,
       p.bParents || p.gParents, (p.pairs || []).some(r => r.b || r.g),
       (p.bHonor || []).some(r => r.name) || (p.gHonor || []).some(r => r.name), p.announce,
@@ -56,8 +56,8 @@ window.cvWord = (function () {
     const noteFor = k => (i[k + "On"] === "yes" || (!i[k + "On"] && i[k])) && i[k] ? [para([t("Notes: ", { bold: true }), t(i[k])])] : [];
     const kids = [];
     const C = AlignmentType.CENTER;
-    if (logoBytes) kids.push(new Paragraph({ alignment: C, children: [new ImageRun({ data: logoBytes, transformation: { width: 110, height: 110 } })] }));
-    kids.push(para(t("Clean Vibes Entertainment · Wedding Day Sheet", { color: RED, bold: true, size: 34 }), { alignment: C }));
+    if (logoBytes) kids.push(new Paragraph({ alignment: C, children: [new ImageRun({ data: logoBytes, transformation: { width: 220, height: 206 } })] }));
+    kids.push(para(t("Wedding Day Sheet", { color: RED, bold: true, size: 46 }), { alignment: C }));
     kids.push(new Paragraph({ alignment: C, children: [new TextRun({ text: i.couple || "Wedding", bold: true, size: 44 })], spacing: { after: 160 } }));
     const times = [fmtTime(i.time), fmtTime(i.endTime)].filter(Boolean).join(" – ");
     kids.push(table([
