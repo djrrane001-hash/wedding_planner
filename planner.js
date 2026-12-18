@@ -45,14 +45,33 @@ function flush() {
 function put(path, value, delay = 600) { setP(path, value); pend[path] = clone(value); clearTimeout(timer); timer = setTimeout(flush, delay); hero(); }
 
 /* ---------- simple fields ---------- */
+// Types as 555-555-5555: only digits are kept (10 at most) and the dashes fill in as they type.
+function fmtPhone(v) {
+  let d = String(v || "").replace(/\D/g, "");
+  if (d[0] === "1") d = d.slice(1);   // drop a leading US country code
+  d = d.slice(0, 10);
+  if (d.length < 4) return d;
+  if (d.length < 7) return `${d.slice(0, 3)}-${d.slice(3)}`;
+  return `${d.slice(0, 3)}-${d.slice(3, 6)}-${d.slice(6)}`;
+}
 document.querySelectorAll("[data-k],[data-p]").forEach(el => el.addEventListener("input", () => {
   if (el.dataset.num) { const v = el.value.replace(/\D/g, "").slice(0, +el.dataset.num); if (v !== el.value) el.value = v; }
+  if ("phone" in el.dataset) {
+    const back = el.value.length < (el._last || "").length, v = back ? el.value : fmtPhone(el.value);
+    if (v !== el.value) el.value = v; el._last = el.value;
+  }
   el.dataset.k ? put("info." + el.dataset.k, el.value) : put("party." + el.dataset.p, el.value);
 }));
 function fillFields() {
-  document.querySelectorAll("[data-k]").forEach(el => { if (el !== document.activeElement) el.value = st.info[el.dataset.k] ?? ""; });
+  document.querySelectorAll("[data-k]").forEach(el => { if (el !== document.activeElement) el.value = "phone" in el.dataset ? fmtPhone(st.info[el.dataset.k]) : (st.info[el.dataset.k] ?? ""); });
   document.querySelectorAll("[data-p]").forEach(el => { if (el !== document.activeElement) el.value = st.party[el.dataset.p] ?? ""; });
 }
+
+document.querySelectorAll("[data-phone]").forEach(el => {
+  const msg = document.createElement("div"); msg.className = "err"; msg.style.marginTop = "4px"; el.after(msg);
+  const check = () => { const n = el.value.replace(/\D/g, "").length; msg.textContent = n && n < 10 ? "Phone numbers need all 10 digits, area code first." : ""; };
+  el.addEventListener("blur", check); el.addEventListener("input", () => { if (msg.textContent) check(); });
+});
 
 /* ---------- genre chips ---------- */
 function chips(id, list, key) {
@@ -195,7 +214,8 @@ function hero() {
   $("#hName").textContent = i.couple?.trim() || "Your wedding plan";
   const meta = []; let d = null;
   if (i.date) { const [y, m, dd] = i.date.split("-").map(Number); d = new Date(y, m - 1, dd); meta.push(d.toLocaleDateString([], { weekday: "long", month: "long", day: "numeric", year: "numeric" })); }
-  if (i.time) { const [h, mm] = i.time.split(":").map(Number); meta.push(new Date(2000, 0, 1, h, mm).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })); }
+  const tm = v => { const [h, mm] = v.split(":").map(Number); return new Date(2000, 0, 1, h, mm).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }); };
+  if (i.time || i.endTime) meta.push([i.time && tm(i.time), i.endTime && tm(i.endTime)].filter(Boolean).join(" – "));
   if (i.location) meta.push(i.location);
   $("#hMeta").textContent = meta.length ? meta.join(" · ") : "Add your date and venue below to get started.";
   if (d) {
@@ -210,6 +230,19 @@ function renderAll() {
   fillFields(); chips("#g-dinner", DIN, "dinnerGenres"); chips("#g-party", PAR, "partyGenres"); renderCer(); renderAsks();
   for (const p in LISTS) render(p); hero();
 }
+
+/* ---------- reception times: tap an empty time to start 5 minutes after the last time above ---------- */
+$("#evs").addEventListener("pointerdown", e => {
+  const el = e.target;
+  if (el.dataset.f !== "time" || el.value) return;
+  const i = +el.closest(".lrow").dataset.i, L = own("timeline");
+  let prev = "";
+  for (let k = i - 1; k >= 0 && !prev; k--) prev = L[k]?.time || "";
+  if (!prev) return;
+  const [h, m] = prev.split(":").map(Number), t = (h * 60 + m + 5) % 1440;
+  el.value = String(Math.floor(t / 60)).padStart(2, "0") + ":" + String(t % 60).padStart(2, "0");
+  L[i] = { ...L[i], time: el.value }; save("timeline");
+});
 
 $("#word").addEventListener("click", async () => {
   try { await window.cvWord.download(st); } catch { setStatus("Couldn't make the Word doc. Try again."); }

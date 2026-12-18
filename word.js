@@ -7,6 +7,7 @@ window.cvWord = (function () {
 
   const EV0 = ["Wedding ceremony", "Guests arrive at reception", "Bridal party introductions", "Couple's entrance", "First dance", "Father/daughter dance", "Mother/son dance", "Dinner / prayer", "Toasts", "Cake cutting", "Bouquet toss", "Garter removal", "Garter toss", "Dancing", "Last dance"];
   const CER0 = ["Parents / grandparents walk", "Officiant / groom walk", "Bridal party entrance", "Bride entrance", "Recessional exit walk"];
+  const ph = v => { let d = String(v || "").replace(/\D/g, ""); if (d.length === 11 && d[0] === "1") d = d.slice(1); return d.length === 10 ? `${d.slice(0, 3)}-${d.slice(3, 6)}-${d.slice(6)}` : (v || ""); };
   const songsOf = w => (w.songs && !Array.isArray(w.songs)) ? w.songs : {};
   const role = (r, d) => (r === undefined || r === null) ? d : (r === "__other" ? "" : r);
   const filled = r => r.artist || r.title || r.link;
@@ -22,36 +23,49 @@ window.cvWord = (function () {
   }
 
   function build(w, logoBytes) {
-    const { Document, Paragraph, TextRun, Table, TableRow, TableCell, WidthType, ImageRun, BorderStyle, ShadingType, ExternalHyperlink } = D();
+    const { Document, Paragraph, TextRun, Table, TableRow, TableCell, WidthType, ImageRun, BorderStyle, ShadingType, ExternalHyperlink, AlignmentType, TableLayoutType } = D();
+    const PAGE = 10440;   // letter width minus 0.625in margins, in twips
     const i = w.info || {}, p = w.party || {}, ev = w.timeline || EV0.map(name => ({ name })), s = songsOf(w);
     const t = (text, o = {}) => new TextRun({ text: String(text ?? ""), size: 22, ...o });
     const para = (runs, o = {}) => new Paragraph({ children: Array.isArray(runs) ? runs : [runs], spacing: { after: 60 }, ...o });
     const link = url => /^https?:\/\//i.test(url || "") ? new ExternalHyperlink({ link: url, children: [new TextRun({ text: url, style: "Hyperlink", size: 18, color: "1155CC", underline: {} })] }) : t(url || "", { size: 18 });
     const h = text => new Paragraph({ children: [new TextRun({ text, bold: true, size: 28, color: RED })], spacing: { before: 280, after: 100 },
       border: { bottom: { style: BorderStyle.SINGLE, size: 8, color: RED, space: 2 } }, keepNext: true });
-    const cell = (content, o = {}) => new TableCell({ children: (Array.isArray(content) ? content : [content]).map(c => c instanceof Paragraph ? c : para(t(c))),
-      margins: { top: 60, bottom: 60, left: 100, right: 100 }, ...o });
+    // Cells are built by table() so each one gets an exact, fixed width.
+    const cell = (content, o = {}) => ({ content, o });
     const head = text => cell(para(t(text, { bold: true })), { shading: { type: ShadingType.CLEAR, color: "auto", fill: "F1F1F1" } });
-    const table = (rows, widths) => new Table({ width: { size: 100, type: WidthType.PERCENTAGE }, columnWidths: widths,
-      rows: rows.map((r, k) => new TableRow({ cantSplit: true, tableHeader: k === 0 && r.header, children: r.cells })) });
+    const table = (rows, parts) => {
+      const total = parts.reduce((a, b) => a + b, 0), widths = parts.map(x => Math.round(x * PAGE / total));
+      return new Table({ width: { size: PAGE, type: WidthType.DXA }, columnWidths: widths, layout: TableLayoutType.FIXED,
+        rows: rows.map((r, k) => { let col = 0;
+          return new TableRow({ cantSplit: true, tableHeader: k === 0 && r.header, children: r.cells.map(c => {
+            const span = c.o.columnSpan || 1, wd = widths.slice(col, col + span).reduce((a, b) => a + b, 0); col += span;
+            return new TableCell({ children: (Array.isArray(c.content) ? c.content : [c.content]).map(x => x instanceof Paragraph ? x : para(t(x))),
+              margins: { top: 60, bottom: 60, left: 100, right: 100 }, width: { size: wd, type: WidthType.DXA }, ...c.o });
+          }) }); }) });
+    };
     const person = (label, n, say) => para([t(label ? label + ": " : "", { bold: true }), t(n || ""), ...(say ? [t("  (say: " + say + ")", { italics: true, color: "555555" })] : [])]);
-    const songCell = r => [para(t(r.song || "")), ...(r.link ? [para(link(r.link))] : []), ...(r.note ? [para(t(r.note, { italics: true, color: "555555" }))] : [])];
+    const songCell = r => [para(t(r.song || "")), ...(r.link ? [para(short(r.link))] : []), ...(r.note ? [para(t(r.note, { italics: true, color: "555555" }))] : [])];
+    const short = url => /^https?:\/\//i.test(url || "") ? new ExternalHyperlink({ link: url, children: [new TextRun({ text: "Link", style: "Hyperlink", size: 22, color: "1155CC", underline: {} })] }) : t(url || "");
     const songList = key => { const it = (s[key] || []).filter(filled);
-      return it.length ? it.map((x, k) => para([t(`${k + 1}. ${x.artist || ""}${x.artist && x.title ? " – " : ""}${x.title || ""}`), ...(x.link ? [t("  "), link(x.link)] : [])])) : [para(t("None", { color: "777777" }))]; };
+      if (!it.length) return [para(t("None", { color: "777777" }))];
+      return [table([{ header: true, cells: [head("#"), head("Artist"), head("Song title"), head("YouTube")] },
+        ...it.map((x, k) => ({ cells: [cell(String(k + 1)), cell(x.artist), cell(x.title), cell(para(x.link ? short(x.link) : t("")))] }))], [5, 40, 44, 11])]; };
 
     const fam = (list, b, g) => { if (b || g) return [{ b: b || "", g: g || "" }]; const L = (list || []).filter(r => r.b || r.g); return L.length ? L : [{ b: "", g: "" }]; };
     const noteFor = k => (i[k + "On"] === "yes" || (!i[k + "On"] && i[k])) && i[k] ? [para([t("Notes: ", { bold: true }), t(i[k])])] : [];
     const kids = [];
-    if (logoBytes) kids.push(new Paragraph({ children: [new ImageRun({ data: logoBytes, transformation: { width: 110, height: 110 } })] }));
-    kids.push(para(t("Clean Vibes Entertainment · Wedding day sheet", { color: RED, bold: true })));
-    kids.push(new Paragraph({ children: [new TextRun({ text: i.couple || "Wedding", bold: true, size: 44 })], spacing: { after: 160 } }));
+    const C = AlignmentType.CENTER;
+    if (logoBytes) kids.push(new Paragraph({ alignment: C, children: [new ImageRun({ data: logoBytes, transformation: { width: 110, height: 110 } })] }));
+    kids.push(para(t("Clean Vibes Entertainment · Wedding Day Sheet", { color: RED, bold: true, size: 34 }), { alignment: C }));
+    kids.push(new Paragraph({ alignment: C, children: [new TextRun({ text: i.couple || "Wedding", bold: true, size: 44 })], spacing: { after: 160 } }));
+    const times = [fmtTime(i.time), fmtTime(i.endTime)].filter(Boolean).join(" – ");
     kids.push(table([
-      { cells: [head("Date"), cell(fmtDate(i.date)), head("Start time"), cell(fmtTime(i.time))] },
-      { cells: [head("Venue"), cell(i.location, { columnSpan: 3 })] },
-      { cells: [head("Address"), cell(i.venueAddress, { columnSpan: 3 })] },
-      { cells: [head("Coordinator"), cell([i.coordinator, i.coordPhone].filter(Boolean).join(" · "), { columnSpan: 3 })] },
-      { cells: [head("Guests"), cell(i.guests), head("Ceremony music"), cell(i.ceremony === "yes" ? "Yes" : "No")] },
-    ], [1800, 3000, 1800, 2400]));
+      { cells: [head("Event date"), cell(fmtDate(i.date)), head("Start – end time"), cell(times)] },
+      { cells: [head("Venue name"), cell(i.location), head("Venue address"), cell(i.venueAddress)] },
+      { cells: [head("Event coordinator"), cell(i.coordinator), head("Coordinator phone"), cell(ph(i.coordPhone))] },
+      { cells: [head("Expected guests"), cell(i.guests), head("Ceremony music"), cell(i.ceremony === "yes" ? "Yes" : "No")] },
+    ], [20, 30, 21, 29]));
 
     kids.push(h("Music"));
     kids.push(para([t("Dinner: ", { bold: true }), t([...(i.dinnerGenres || []), i.dinnerOther].filter(Boolean).join(", "))]));
@@ -72,19 +86,19 @@ window.cvWord = (function () {
         cell(bh[k] ? person(role(bh[k].role, "Maid of honor"), bh[k].name, bh[k].say) : ""),
         cell(gh[k] ? person(role(gh[k].role, "Best man"), gh[k].name, gh[k].say) : "")] })),
       { cells: [cell(para([t("Announce the couple as: ", { bold: true }), t(p.announce)]), { columnSpan: 2 })] },
-    ], [4500, 4500]));
+    ], [50, 50]));
     kids.push(...noteFor("notesParty"));
 
     if (i.ceremony === "yes") {
       kids.push(h("Ceremony music"));
       kids.push(table([{ header: true, cells: [head("#"), head("Moment"), head("Artist / song")] },
-        ...(w.ceremony || CER0.map(name => ({ name }))).map((r, k) => ({ cells: [cell(String(k + 1)), cell(r.name), cell(songCell(r))] }))], [500, 3500, 5000]));
+        ...(w.ceremony || CER0.map(name => ({ name }))).map((r, k) => ({ cells: [cell(String(k + 1)), cell(r.name), cell(songCell(r))] }))], [5, 40, 55]));
       kids.push(...noteFor("notesCer"));
     }
 
     kids.push(h("Reception order of events"));
     kids.push(table([{ header: true, cells: [head("#"), head("Moment"), head("Time"), head("Artist / song")] },
-      ...ev.map((r, k) => ({ cells: [cell(String(k + 1)), cell(r.name), cell(fmtTime(r.time)), cell(songCell(r))] }))], [500, 3000, 1200, 4300]));
+      ...ev.map((r, k) => ({ cells: [cell(String(k + 1)), cell(r.name), cell(fmtTime(r.time)), cell(songCell(r))] }))], [5, 41, 15, 39]));
     kids.push(...noteFor("notesRec"));
 
     const toasts = (w.toasts || []).filter(r => r.name), bless = (w.blessing || []).filter(r => r.name);

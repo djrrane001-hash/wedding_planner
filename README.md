@@ -7,6 +7,44 @@ A reusable online planning packet for Clean Vibes Entertainment. You make one pl
 
 ## Change log
 
+### Version 8 — December 18, 2026
+
+**Planner**
+- Added an **End time** box next to Start time. The header shows both, for example "3:30 PM – 11:30 PM".
+
+**Word doc**
+- The logo, the title line and the couple's names are centered. The title line now reads "Clean Vibes Entertainment · Wedding Day Sheet" and is 6 points bigger.
+- The details table is four even columns, two items per line, and the labels match the planner:
+  - Event date | Start – end time
+  - Venue name | Venue address
+  - Event coordinator | Coordinator phone
+  - Expected guests | Ceremony music
+- Reception order: the Moment and Time columns are wider, so a time always fits on one line, and the Artist / song column is narrower.
+- Dinner & general, Dance requests and Do not play are now tables with **#, Artist, Song title, YouTube** columns. The YouTube column shows a short clickable **Link** instead of the long address. Song links in the reception and ceremony tables do the same.
+- Every table has fixed column widths, so it looks the same in Word and Google Docs.
+
+### Version 7 — December 18, 2026
+
+**Reception order of events: quicker times**
+- When a couple taps an **empty** start-time box, it fills in 5 minutes after the last time above it. If step 1 is 3:30, tapping step 2 gives 3:35. They can still change it.
+- It looks past blank steps. If steps 2 and 3 are empty, tapping step 4 still counts from step 1.
+- It never changes a time that's already filled in.
+- Changing an earlier time doesn't ripple down the list. Each time stays as it was.
+- Moving steps up or down doesn't change any times.
+
+### Version 6 — December 18, 2026
+
+**Coordinator phone**
+- The phone box now formats itself as **555-555-5555**. Couples type only the digits, and the dashes fill in as they type.
+- Anything that isn't a number (extra dashes, dots, spaces, letters) is dropped, and it stops at 10 digits. A leading 1 is removed.
+- If they leave the box with fewer than 10 digits, a note asks for all 10 digits, area code first.
+- The Word doc shows the number the same way.
+
+### Version 5 — December 18, 2026
+
+**Admin page**
+- Added a **Change date** button next to each couple. Tap it, pick the new wedding date, and tap **Save date**. It updates the date the couple uses to open their planner, and the event date inside their planner, at the same time. Their link stays the same, and nothing they've filled in is lost.
+
 ### Version 4 — December 18, 2026
 
 **Header**
@@ -98,7 +136,8 @@ You don't need to change anything in Firebase for version 2.
 2. Under **New couple**, enter their names and wedding date, then click **Create planner**.
 3. Copy the link and text or email it to the couple. They open it with their wedding date.
 4. To print or edit a couple's packet, click **Word doc** next to their name. It opens in Microsoft Word, or in Google Docs if you upload it to Google Drive and choose **Open with → Google Docs**.
-5. After the wedding, you can delete the planner from the admin page.
+5. If a wedding date changes, click **Change date** next to the couple and pick the new date. They'll use the new date to open their planner.
+6. After the wedding, you can delete the planner from the admin page.
 
 ## How private it is
 Each link contains a random 14-character code that can't be guessed. Only someone with the link can open that couple's planner, and the wedding date is a second check. Only you, signed in, can see the list of all couples, create new planners or delete them.
