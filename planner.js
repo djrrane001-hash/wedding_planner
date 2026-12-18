@@ -74,6 +74,19 @@ function renderCer() {
   document.querySelectorAll("#cerAsk .chip").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === v));
   $("#cerCard").hidden = v !== "yes";
 }
+/* ---------- "any general notes?" toggles ---------- */
+function renderAsks() {
+  document.querySelectorAll("[data-ask]").forEach(box => {
+    const k = box.dataset.ask, on = st.info[k + "On"] || (st.info[k] ? "yes" : "no");
+    box.querySelectorAll(".chip").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === on));
+    $("#n-" + k).hidden = on !== "yes";
+  });
+}
+document.querySelectorAll("[data-ask]").forEach(box => box.addEventListener("click", e => {
+  const b = e.target.closest(".chip"); if (!b) return;
+  put("info." + box.dataset.ask + "On", b.dataset.v, 0); renderAsks();
+  if (b.dataset.v === "yes") $("#n-" + box.dataset.ask).focus();
+}));
 $("#cerAsk").addEventListener("click", e => { const b = e.target.closest(".chip"); if (!b) return; put("info.ceremony", b.dataset.v, 0); renderCer(); });
 
 /* ---------- role picker (dropdown + "Other" box) ---------- */
@@ -86,7 +99,16 @@ function rolePick(f, val, opts, label) {
 const inp = (f, v, ph, label, cls = "", type = "text") => `<input type="${type}" class="${cls}" data-f="${f}" value="${esc(v)}" placeholder="${esc(ph)}" aria-label="${esc(label)}">`;
 
 /* ---------- list specs ---------- */
+const famRow = (who) => (r, i) => `<div class="pairc"><div><label class="mini">Bride's side</label>${inp("b", r.b, "Bride's " + who, "Bride's " + who + " " + (i + 1))}</div><div><label class="mini">Groom's side</label>${inp("g", r.g, "Groom's " + who, "Groom's " + who + " " + (i + 1))}</div></div>`;
 const LISTS = {
+  "party.grand": {
+    box: "#grand", def: () => [{ id: uid(), b: st.party.bGrand || "", g: st.party.gGrand || "" }],
+    blank: () => ({ b: "", g: "" }), row: famRow("grandparents"),
+  },
+  "party.parents": {
+    box: "#parents", def: () => [{ id: uid(), b: st.party.bParents || "", g: st.party.gParents || "" }],
+    blank: () => ({ b: "", g: "" }), row: famRow("parents"),
+  },
   "party.pairs": {
     box: "#pairs", def: () => Array.from({ length: 4 }, () => ({ id: uid(), bRole: "Bridesmaid", b: "", bs: "", gRole: "Groomsman", g: "", gs: "" })),
     blank: () => ({ bRole: "Bridesmaid", b: "", bs: "", gRole: "Groomsman", g: "", gs: "" }),
@@ -190,7 +212,7 @@ function hero() {
   $("#hPct").textContent = pct + "%"; $("#hBar").style.width = pct + "%";
 }
 function renderAll() {
-  fillFields(); chips("#g-dinner", DIN, "dinnerGenres"); chips("#g-party", PAR, "partyGenres"); renderCer();
+  fillFields(); chips("#g-dinner", DIN, "dinnerGenres"); chips("#g-party", PAR, "partyGenres"); renderCer(); renderAsks();
   for (const p in LISTS) render(p); hero();
 }
 

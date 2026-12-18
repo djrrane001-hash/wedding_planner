@@ -71,13 +71,17 @@
 <section id="party" class="band"><div class="wrap">
  <h2>Wedding party introductions</h2>
  <p class="lead">We introduce from top to bottom: grandparents, parents, each pair in the order shown, the honor attendants, then the two of you. Add a "say it like" note for any name that's easy to get wrong.</p>
- <div class="two">
-  <div class="card side"><h3>Bride side</h3>
-   <label for="p-bgp">Bride's grandparents</label><input id="p-bgp" data-p="bGrand">
-   <label for="p-bpar" style="margin-top:12px">Bride's parents</label><input id="p-bpar" data-p="bParents"></div>
-  <div class="card side"><h3>Groom side</h3>
-   <label for="p-ggp">Groom's grandparents</label><input id="p-ggp" data-p="gGrand">
-   <label for="p-gpar" style="margin-top:12px">Groom's parents</label><input id="p-gpar" data-p="gParents"></div>
+ <div class="card">
+  <h3>Grandparents</h3>
+  <p class="hint" style="margin:0 0 6px">Bride's side on the left, groom's side on the right. Add a pair for more family.</p>
+  <div id="grand"></div>
+  <button class="add" data-add="party.grand" type="button">+ Add a pair</button>
+ </div>
+ <div class="card" style="margin-top:20px">
+  <h3>Parents</h3>
+  <p class="hint" style="margin:0 0 6px">Include step-parents or anyone else you'd like introduced. Add a pair for more.</p>
+  <div id="parents"></div>
+  <button class="add" data-add="party.parents" type="button">+ Add a pair</button>
  </div>
  <div class="card" style="margin-top:20px">
   <h3>Wedding party pairs, in walking order</h3>
@@ -90,6 +94,11 @@
   <div class="card side"><h3>Best men</h3><div id="gHonor"></div><button class="add" data-add="party.gHonor" type="button">+ Add another</button></div>
  </div>
  <div class="card" style="margin-top:20px"><label for="p-ann">The two of you, exactly as you want to be announced</label><input id="p-ann" data-p="announce" placeholder="For example: Mr. and Mrs. Jordan Smith"></div>
+ <div class="card gn" style="margin-top:20px">
+  <h3>Any general notes for this section?</h3>
+  <div class="chips" data-ask="notesParty"><button type="button" class="chip" data-v="no" aria-pressed="true">No</button><button type="button" class="chip" data-v="yes" aria-pressed="false">Yes</button></div>
+  <textarea id="n-notesParty" data-k="notesParty" aria-label="Wedding party notes" placeholder="Anything else we should know about this part of your day…" hidden></textarea>
+ </div>
 </div></section>
 
 <section id="ceremony" class="band"><div class="wrap">
@@ -100,6 +109,11 @@
   <p class="hint" style="margin:0 0 6px">Want a specific version of a song? Paste its YouTube link in the link box.</p>
   <div id="cers"></div>
   <button class="add" data-add="ceremony" type="button">+ Add a moment</button>
+ <div class="gn" style="margin-top:20px;border-top:1px solid var(--line);padding-top:14px">
+  <h3>Any general notes for this section?</h3>
+  <div class="chips" data-ask="notesCer"><button type="button" class="chip" data-v="no" aria-pressed="true">No</button><button type="button" class="chip" data-v="yes" aria-pressed="false">Yes</button></div>
+  <textarea id="n-notesCer" data-k="notesCer" aria-label="Ceremony notes" placeholder="Anything else we should know about this part of your day…" hidden></textarea>
+ </div>
  </div>
 </div></section>
 
@@ -113,6 +127,11 @@
  <div class="two" style="margin-top:20px">
   <div class="card"><h3>Toasts, in speaking order</h3><div id="toasts"></div><button class="add" data-add="toasts" type="button">+ Add a speaker</button></div>
   <div class="card"><h3>Prayer or blessing over the food</h3><div id="blessing"></div><button class="add" data-add="blessing" type="button">+ Add a name</button></div>
+ </div>
+ <div class="card gn" style="margin-top:20px">
+  <h3>Any general notes for this section?</h3>
+  <div class="chips" data-ask="notesRec"><button type="button" class="chip" data-v="no" aria-pressed="true">No</button><button type="button" class="chip" data-v="yes" aria-pressed="false">Yes</button></div>
+  <textarea id="n-notesRec" data-k="notesRec" aria-label="Reception notes" placeholder="Anything else we should know about this part of your day…" hidden></textarea>
  </div>
 </div></section>
 

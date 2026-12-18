@@ -15,7 +15,7 @@ window.cvWord = (function () {
     const i = w.info || {}, p = w.party || {}, ev = w.timeline || [], s = songsOf(w);
     const c = [i.couple, i.date, i.time, i.location, i.venueAddress, i.coordinator,
       (i.dinnerGenres || []).length || i.dinnerOther, (i.partyGenres || []).length || i.partyOther,
-      p.bParents || p.gParents, (p.pairs || []).some(r => r.b || r.g),
+      (p.parents || []).some(r => r.b || r.g) || p.bParents || p.gParents, (p.pairs || []).some(r => r.b || r.g),
       (p.bHonor || []).some(r => r.name) || (p.gHonor || []).some(r => r.name), p.announce,
       ev.some(r => r.time), ev.some(r => r.song || r.link), i.ceremony,
       (s.dinner || []).some(filled), (s.dance || []).some(filled)];
@@ -40,6 +40,8 @@ window.cvWord = (function () {
     const songList = key => { const it = (s[key] || []).filter(filled);
       return it.length ? it.map((x, k) => para([t(`${k + 1}. ${x.artist || ""}${x.artist && x.title ? " – " : ""}${x.title || ""}`), ...(x.link ? [t("  "), link(x.link)] : [])])) : [para(t("None", { color: "777777" }))]; };
 
+    const fam = (list, b, g) => { const L = (list || []).filter(r => r.b || r.g); return L.length ? L : [{ b: b || "", g: g || "" }]; };
+    const noteFor = k => (i[k + "On"] === "yes" || (!i[k + "On"] && i[k])) && i[k] ? [para([t("Notes: ", { bold: true }), t(i[k])])] : [];
     const kids = [];
     if (logoBytes) kids.push(new Paragraph({ children: [new ImageRun({ data: logoBytes, transformation: { width: 110, height: 110 } })] }));
     kids.push(para(t("Clean Vibes Entertainment · Wedding day sheet", { color: RED, bold: true })));
@@ -63,24 +65,27 @@ window.cvWord = (function () {
     const hon = Math.max(bh.length, gh.length);
     kids.push(table([
       { header: true, cells: [head("Bride side"), head("Groom side")] },
-      { cells: [cell(person("Grandparents", p.bGrand)), cell(person("Grandparents", p.gGrand))] },
-      { cells: [cell(person("Parents", p.bParents)), cell(person("Parents", p.gParents))] },
+      ...fam(p.grand, p.bGrand, p.gGrand).map(r => ({ cells: [cell(person("Grandparents", r.b)), cell(person("Grandparents", r.g))] })),
+      ...fam(p.parents, p.bParents, p.gParents).map(r => ({ cells: [cell(person("Parents", r.b)), cell(person("Parents", r.g))] })),
       ...pairs.map((r, k) => ({ cells: [cell(person(`${k + 1}. ${role(r.bRole, "Bridesmaid")}`, r.b, r.bs)), cell(person(role(r.gRole, "Groomsman"), r.g, r.gs))] })),
       ...Array.from({ length: hon }, (_, k) => ({ cells: [
         cell(bh[k] ? person(role(bh[k].role, "Maid of honor"), bh[k].name, bh[k].say) : ""),
         cell(gh[k] ? person(role(gh[k].role, "Best man"), gh[k].name, gh[k].say) : "")] })),
       { cells: [cell(para([t("Announce the couple as: ", { bold: true }), t(p.announce)]), { columnSpan: 2 })] },
     ], [4500, 4500]));
+    kids.push(...noteFor("notesParty"));
 
     if (i.ceremony === "yes") {
       kids.push(h("Ceremony music"));
       kids.push(table([{ header: true, cells: [head("#"), head("Moment"), head("Artist / song")] },
         ...(w.ceremony || CER0.map(name => ({ name }))).map((r, k) => ({ cells: [cell(String(k + 1)), cell(r.name), cell(songCell(r))] }))], [500, 3500, 5000]));
+      kids.push(...noteFor("notesCer"));
     }
 
     kids.push(h("Reception order of events"));
     kids.push(table([{ header: true, cells: [head("#"), head("Moment"), head("Time"), head("Artist / song")] },
       ...ev.map((r, k) => ({ cells: [cell(String(k + 1)), cell(r.name), cell(fmtTime(r.time)), cell(songCell(r))] }))], [500, 3000, 1200, 4300]));
+    kids.push(...noteFor("notesRec"));
 
     const toasts = (w.toasts || []).filter(r => r.name), bless = (w.blessing || []).filter(r => r.name);
     if (toasts.length || bless.length) {

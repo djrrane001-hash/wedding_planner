@@ -101,3 +101,5 @@ select{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--
 .lrow.ph .ctl{visibility:hidden}
 @media(max-width:600px){.lrow{grid-template-columns:22px minmax(0,1fr)}.lrow .ctl{grid-column:2;justify-content:flex-end}
 .pairc{grid-template-columns:1fr}.rf .ln,.rf .ln.s3{grid-template-columns:1fr}.rf .ln.t{grid-template-columns:minmax(0,1fr) 120px}}
+.gn h3{margin-bottom:10px}.gn textarea{margin-top:4px}
+label.mini{font-size:12px;font-weight:700;color:var(--mute);margin:0}

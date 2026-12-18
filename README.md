@@ -7,6 +7,22 @@ A reusable online planning packet for Clean Vibes Entertainment. You make one pl
 
 ## Change log
 
+### Version 3 — December 18, 2026
+
+**Wedding party**
+- **Grandparents** and **Parents** are now pair lists, with the bride's side on the left and the groom's side on the right. Couples can tap **+ Add a pair** for step-parents or more family. The first version's single boxes carry over into the first pair.
+- Every box is optional. A side can be left blank, for example 7 bridesmaids and only 3 groomsmen.
+
+**General notes**
+- Added the question **"Any general notes for this section?"** with No and Yes buttons. It starts on No. Tapping Yes opens a free-text notes box. It appears in three places:
+  - Wedding party introductions
+  - Ceremony music (only when the couple said Yes to ceremony music)
+  - Reception order of events
+
+**Word doc**
+- Shows every grandparent and parent pair.
+- Shows each section's general notes under that section, when the couple turned them on.
+
 ### Version 2 — December 18, 2026
 
 **Details**
