@@ -7,6 +7,11 @@ A reusable online planning packet for Clean Vibes Entertainment. You make one pl
 
 ## Change log
 
+### Version 13 — December 18, 2026
+
+**Last change column**
+- The **Last change** column now always shows the exact date and time of the couple's last change (for example "Dec 18 · 12:35 PM", no year, to save space), even if it was 10 days ago. The "Active now" label is gone. A couple who hasn't changed anything yet shows "No changes yet".
+
 ### Version 12 — December 18, 2026
 
 **Time boxes (phone only)**

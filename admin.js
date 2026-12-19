@@ -24,16 +24,12 @@ onAuthStateChanged(auth, u => {
   if (u) unsub = onSnapshot(query(collection(fs, "weddings"), orderBy("pin")), s => { list = s.docs.map(d => ({ id: d.id, ...d.data() })); render(); },
     () => { $("#rows").innerHTML = `<tr><td colspan="5">Couldn't load planners. Check that your email is in the database rules.</td></tr>`; });
 });
-// "Active now" if the couple changed something in the last 5 minutes, otherwise the time of the last change.
+// Always the date and time of the couple's last change, however long ago it was.
 function lastChange(w) {
   const t = w.updated?.toMillis?.(); if (!t) return `<span class="last">No changes yet</span>`;
-  const ago = Date.now() - t;
-  if (ago < 5 * 60 * 1000) return `<span class="last live">Active now</span>`;
-  const d = new Date(t), today = new Date().toDateString() === d.toDateString();
-  const time = d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
-  return `<span class="last">${today ? "Today" : d.toLocaleDateString([], { month: "short", day: "numeric", year: "numeric" })} · ${time}</span>`;
+  const d = new Date(t);
+  return `<span class="last">${d.toLocaleDateString([], { month: "short", day: "numeric" })} · ${d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}</span>`;
 }
-setInterval(() => { if (list.length && editId === null) render(); }, 30000);
 function render() {
   $("#rows").innerHTML = list.length ? list.map(w => `<tr data-id="${esc(w.id)}"><td>${esc(w.info?.couple || "")}${w.locked ? `<span class="tag">Locked</span>` : ""}</td>
     <td>${editId === w.id ? `<input type="date" class="sm" id="newDate" value="${esc(w.pin)}" aria-label="New wedding date" style="min-height:40px">` : esc(fmt(w.pin))}</td><td>${pct(w)}%</td><td>${lastChange(w)}</td>
