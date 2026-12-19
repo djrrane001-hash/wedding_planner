@@ -12,13 +12,19 @@ window.cvWord = (function () {
   const role = (r, d) => (r === undefined || r === null) ? d : (r === "__other" ? "" : r);
   const filled = r => r.artist || r.title || r.link;
 
+  // The percentage counts 44 things, plus 5 more when the couple says yes to ceremony music.
   function progress(w) {
     const i = w.info || {}, p = w.party || {}, ev = w.timeline || [], s = songsOf(w);
+    const nth = (n, list, ok) => Array.from({ length: n }, (_, k) => list.filter(ok).length > k);   // "the k-th row is filled in"
     const c = [i.time, i.endTime, i.location, i.venueAddress, i.coordinator,
       (i.dinnerGenres || []).length || i.dinnerOther, (i.partyGenres || []).length || i.partyOther,
-      p.bParents || p.gParents, (p.pairs || []).some(r => r.b || r.g),
+      p.bParents || p.gParents,
       (p.bHonor || []).some(r => r.name) || (p.gHonor || []).some(r => r.name), p.announce,
-      ev.some(r => r.time), ev.some(r => r.song || r.link),       (s.dinner || []).some(filled), (s.dance || []).some(filled)];
+      ...nth(4, p.pairs || [], r => r.b || r.g),                 // up to 4 wedding party pairs
+      ...nth(10, ev, r => r.time && (/toast|dinner/i.test(r.name || "") || r.song || r.link)),   // 10 moments: a time AND a song or link (toasts and dinner only need a time)
+      ...nth(10, s.dinner || [], filled),                         // 10 dinner songs
+      ...nth(10, s.dance || [], filled)];                         // 10 dance songs
+    if (i.ceremony === "yes") c.push(...nth(5, w.ceremony || [], r => r.song || r.link));   // 5 ceremony songs, only if they chose ceremony music
     return Math.round(100 * c.filter(Boolean).length / c.length);
   }
 

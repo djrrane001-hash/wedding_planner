@@ -7,6 +7,19 @@ A reusable online planning packet for Clean Vibes Entertainment. You make one pl
 
 ## Change log
 
+### Version 14 — December 18, 2026
+
+**"Filled in" percentage now counts more**
+- It now counts 44 things instead of 15 (49 when ceremony music is "Yes"):
+  - **Details (5):** start time, end time, venue name, venue address, event coordinator.
+  - **Music vibe (2):** dinner music, dance music.
+  - **Wedding party (3 + 4):** parents, honor attendants, announcement box, plus up to **4 wedding party pairs** (each pair with a name counts once).
+  - **Reception order (10):** each of the first **10 moments** counts when it has a time **and** a song or YouTube link. Toasts and Dinner / prayer only need a time, since they usually have no song.
+  - **Song requests (20):** up to **10 dinner songs** and **10 dance songs** (each row with an artist, title or link counts once).
+  - **Ceremony music (5, only if they pick Yes):** the first **5 ceremony moments** count when they have a song or link. If they pick No, none of these count and the percentage isn't affected.
+- Still not counted: couple names, date, expected guests, coordinator phone, grandparents, extra family, toasts, blessing, do not play, notes boxes.
+- The new percentage appears in both the couple's planner and your admin page. Existing couples' percentages will drop because there is more to fill in.
+
 ### Version 13 — December 18, 2026
 
 **Last change column**
