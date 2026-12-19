@@ -161,6 +161,7 @@ const LISTS = {
   "blessing": { box: "#blessing", min: 1, blank: () => ({ name: "" }), row: (r, i) => inp("name", r.name, "Name", "Blessing " + (i + 1)) },
 };
 for (const [l, n] of [["dinner", 10], ["dance", 10], ["dnp", 3]]) LISTS["songs." + l] = {
+  noMove: true,   // song lists aren't ranked, so no up/down arrows
   box: "#s-" + l, min: n, cnt: "#cnt-" + l, blank: () => ({ artist: "", title: "", link: "" }),
   row: (r, i) => `<div class="ln s3">${inp("artist", r.artist, "Artist", "Artist " + (i + 1), "sm2")}${inp("title", r.title, "Song title", "Song title " + (i + 1), "sm2")}${inp("link", r.link, "YouTube link (optional)", "Link " + (i + 1), "sm2 lk")}</div>`,
 };
@@ -168,7 +169,7 @@ for (const [l, n] of [["dinner", 10], ["dance", 10], ["dnp", 3]]) LISTS["songs."
 /* ---------- generic list engine ---------- */
 const inside = box => box.contains(document.activeElement);
 const dirty = {};
-const ctl = (i, n, ph) => `<div class="ctl"><button class="ic" type="button" data-a="up" aria-label="Move up" ${i === 0 || ph ? "disabled" : ""}>↑</button><button class="ic" type="button" data-a="dn" aria-label="Move down" ${i >= n - 1 || ph ? "disabled" : ""}>↓</button><button class="ic" type="button" data-a="rm" aria-label="Remove" ${ph ? "disabled" : ""}>×</button></div>`;
+const ctl = (i, n, ph, noMove) => `<div class="ctl">${noMove ? "" : `<button class="ic" type="button" data-a="up" aria-label="Move up" ${i === 0 || ph ? "disabled" : ""}>↑</button><button class="ic" type="button" data-a="dn" aria-label="Move down" ${i >= n - 1 || ph ? "disabled" : ""}>↓</button>`}<button class="ic" type="button" data-a="rm" aria-label="Remove" ${ph ? "disabled" : ""}>×</button></div>`;
 function items(path) { const s = LISTS[path]; return getP(path) || (s.def ? s.def() : []); }
 function own(path) { let L = getP(path); if (!L) { L = items(path); setP(path, L); } return L; }
 function render(path, force) {
@@ -177,7 +178,7 @@ function render(path, force) {
   const L = items(path), n = Math.max(L.length, s.min || 0);
   let h = "";
   for (let i = 0; i < n; i++) { const ph = i >= L.length, r = ph ? s.blank() : L[i];
-    h += `<div class="lrow${ph ? " ph" : ""}" data-i="${i}"><div class="num">${i + 1}</div><div class="rf">${s.row(r, i)}</div>${ctl(i, L.length, ph)}</div>`; }
+    h += `<div class="lrow${ph ? " ph" : ""}" data-i="${i}"><div class="num">${i + 1}</div><div class="rf">${s.row(r, i)}</div>${ctl(i, L.length, ph, s.noMove)}</div>`; }
   box.innerHTML = h;
   if (s.cnt) { const c = L.filter(r => r.artist || r.title || r.link).length; $(s.cnt).textContent = c ? c + (c === 1 ? " song" : " songs") : ""; }
 }

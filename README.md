@@ -7,6 +7,13 @@ A reusable online planning packet for Clean Vibes Entertainment. You make one pl
 
 ## Change log
 
+### Version 15 — December 18, 2026
+
+**Song requests**
+- Removed the up and down arrows from the **dinner**, **dance** and **Do not play** song rows, since those songs aren't ranked. The × to remove a song is still there. The reception order and ceremony keep their arrows.
+
+**Only file that changed:** planner.js
+
 ### Version 14 — December 18, 2026
 
 **"Filled in" percentage now counts more**
