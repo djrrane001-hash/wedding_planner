@@ -9,8 +9,11 @@ service cloud.firestore {
       // A couple can open only the planner whose secret code is in their link.
       allow get: if id.size() >= 10;
       allow list, create, delete: if isDJ();
-      // Couples can edit their planner but can't change its PIN.
-      allow update: if isDJ() || (id.size() >= 10 && request.resource.data.pin == resource.data.pin);
+      // Couples can edit their planner but can't change its PIN, and can't edit it while you've locked it.
+      allow update: if isDJ() || (id.size() >= 10
+        && request.resource.data.pin == resource.data.pin
+        && resource.data.get('locked', false) == false
+        && request.resource.data.get('locked', false) == false);
     }
   }
 }

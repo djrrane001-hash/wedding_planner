@@ -108,6 +108,8 @@ label.mini{font-size:12px;font-weight:700;color:var(--mute);margin:0}
 .combo select option{color:#151515}
 /* v9 (phones only): iPhone Safari gives date and time boxes a fixed built-in width that ignores the layout. Let them shrink to fit. */
 @media(max-width:760px){
+ input[type=time].empty{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='84' height='24'%3E%3Cg fill='none' stroke='%23888' stroke-width='1.8' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='8'/%3E%3Cpath d='M12 7v5l3 2'/%3E%3C/g%3E%3Ctext x='28' y='17.5' font-size='16' fill='%23888' font-family='sans-serif'%3ETime%3C/text%3E%3C/svg%3E");background-repeat:no-repeat;background-position:center}
+ input[type=time].empty::-webkit-datetime-edit{color:transparent}
  input[type=time],input[type=date]{-webkit-appearance:none;appearance:none;display:block;width:100%;max-width:100%;min-width:0;text-align:left}
  input[type=time]::-webkit-date-and-time-value,input[type=date]::-webkit-date-and-time-value{text-align:left;margin:0}
  .rf .ln.t{grid-template-columns:minmax(0,1fr) minmax(0,118px)}
@@ -129,3 +131,8 @@ label.mini{font-size:12px;font-weight:700;color:var(--mute);margin:0}
 }
 /* v10: the section menu lines up with the page content on wide screens (its words start where the headings start). */
 nav.scroll{padding-left:max(2px,calc(max(5vw,16px,(100vw - 1100px) / 2) - 14px));padding-right:max(5vw,16px)}
+
+.lockbar{background:var(--acc);color:#fff;padding:12px max(5vw,16px);font-size:15px;text-align:center}
+body.locked #planner input,body.locked #planner select,body.locked #planner textarea{opacity:.65;cursor:not-allowed}
+.tag{display:inline-block;margin-left:8px;padding:2px 9px;border-radius:99px;background:var(--acc);color:#fff;font-size:12px;font-weight:700;vertical-align:middle}
+.last{font-size:14px;color:var(--mute);white-space:nowrap}.last.live{color:#2e9e5b;font-weight:700}

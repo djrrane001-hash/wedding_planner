@@ -7,6 +7,26 @@ A reusable online planning packet for Clean Vibes Entertainment. You make one pl
 
 ## Change log
 
+### Version 12 — December 18, 2026
+
+**Time boxes (phone only)**
+- Empty time boxes now show a small clock and the word "Time" so people know that's where the time goes. This applies to the reception order and to the start and end time in the details. The hint disappears as soon as a time is picked. Computer screens are unchanged.
+
+### Version 11 — December 18, 2026
+
+**Lock a couple's planner (admin page)**
+- Added a **Lock** button next to each couple. When locked, a red "Locked" tag shows by their name. The couple can still open the planner, look through it and download the Word doc, but every box and button is turned off and a red bar at the top says it's locked. Tap **Unlock** to turn editing back on.
+- The lock is enforced by the database too (see **firestore.rules**), not just on the screen, so nobody can sneak a change in while it's locked. **You must publish the new rules for this to work** (steps below).
+
+**Last change column (admin page)**
+- Added a **Last change** column. It shows a green **Active now** if the couple changed something in the last 5 minutes. Otherwise it shows the date and time of their last change ("Today · 12:35 PM" or "Dec 12, 2026 · 4:10 PM"). A new couple shows "No changes yet". Planners made before this version show "No changes yet" until the couple edits something.
+
+**Cleaner link**
+- Links are built from whatever address the admin page is opened at. Once your own web address is connected (see "Use your own web address" at the bottom), open the admin page from that address and every link and message will use it.
+
+**Publish the new rules (one time)**
+Firebase console → Firestore Database → Rules → replace everything with **firestore.rules** from this folder → Publish.
+
 ### Version 10 — December 18, 2026
 
 **Section menu**
@@ -218,3 +238,12 @@ Your logo is already in this folder as **logo.png**, taken from your Google Doc.
 ### How private it is
 
 Each link contains a random 14-character code that can't be guessed. Only someone with the link can open that couple's planner. The wedding date is a second check on top of that. Only you, signed in, can see the list of all couples, create new planners or delete them.
+
+
+## Use your own web address (instead of djrrane001-hash.github.io)
+
+1. Pick an address such as `planner.cleanvibesent.com` (a "subdomain", so your main site is untouched).
+2. Where you bought the domain, open DNS settings and add a **CNAME** record: name `planner`, value `djrrane001-hash.github.io`.
+3. GitHub → your `wedding_planner` repo → Settings → Pages → **Custom domain** → type the address → Save. When the check passes, tick **Enforce HTTPS**. (GitHub adds a file called CNAME to the repo. Leave it alone.)
+4. Firebase console → Authentication → Settings → **Authorized domains** → Add domain → the same address.
+5. Open `https://planner.cleanvibesent.com/admin.html` and make new couples from there. Their links will use the new address. Old links keep working.

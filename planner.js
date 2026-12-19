@@ -1,5 +1,5 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getFirestore, doc, getDoc, updateDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getFirestore, doc, getDoc, updateDoc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import { firebaseConfig } from "./firebase-config.js";
 
 const fs = getFirestore(initializeApp(firebaseConfig));
@@ -29,7 +29,14 @@ const pend = {};
 let timer = null, saving = 0, chain = Promise.resolve();
 const setStatus = t => { $("#status").textContent = t; };
 let songsLegacy = false;   // planners made by the first version stored songs as a list
+let locked = false;   // the DJ can lock a planner; nothing can be changed until it is unlocked
+function applyLock() {
+  const bar = $("#lockbar"); if (bar) bar.hidden = !locked;
+  document.querySelectorAll("#planner input, #planner select, #planner textarea, #planner button").forEach(el => { if (el.id !== "word") el.disabled = locked; });
+  document.body.classList.toggle("locked", locked);
+}
 function flush() {
+  if (locked) { for (const k in pend) delete pend[k]; return; }
   const data = { ...pend };
   if (songsLegacy && Object.keys(data).some(k => k.startsWith("songs."))) {
     for (const k of Object.keys(data)) if (k.startsWith("songs.")) delete data[k];
@@ -37,12 +44,13 @@ function flush() {
   }
   for (const k in pend) delete pend[k];
   if (!Object.keys(data).length) return;
+  data.updated = serverTimestamp();   // lets the DJ see when the planner last changed
   saving++; setStatus("Saving…");
   chain = chain.then(() => updateDoc(ref, data)).then(() => {
     saving--; if (!saving) setStatus("All changes saved · " + new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }));
   }).catch(() => { saving--; setStatus("Couldn't save just now. Check your connection — your last change may not have stuck."); });
 }
-function put(path, value, delay = 600) { setP(path, value); pend[path] = clone(value); clearTimeout(timer); timer = setTimeout(flush, delay); hero(); }
+function put(path, value, delay = 600) { if (locked) return; setP(path, value); pend[path] = clone(value); clearTimeout(timer); timer = setTimeout(flush, delay); hero(); }
 
 /* ---------- simple fields ---------- */
 // Types as 555-555-5555: only digits are kept (10 at most) and the dashes fill in as they type.
@@ -209,7 +217,11 @@ function bindList(path) {
 }
 
 /* ---------- header: name, countdown, progress ---------- */
+// Empty time boxes show a small clock and the word "Time" on phones (see style.css), since iPhones leave them blank.
+function markTimes() { document.querySelectorAll("input[type=time]").forEach(el => el.classList.toggle("empty", !el.value)); }
+document.addEventListener("input", markTimes); document.addEventListener("change", markTimes);
 function hero() {
+  markTimes();
   const i = st.info;
   $("#hName").textContent = i.couple?.trim() || "Your wedding plan";
   const meta = []; let d = null;
@@ -228,7 +240,7 @@ function hero() {
 }
 function renderAll() {
   fillFields(); chips("#g-dinner", DIN, "dinnerGenres"); chips("#g-party", PAR, "partyGenres"); renderCer(); renderAsks();
-  for (const p in LISTS) render(p); hero();
+  for (const p in LISTS) render(p); hero(); applyLock();
 }
 
 /* ---------- reception times: tap an empty time to start 5 minutes after the last time above ---------- */
@@ -278,6 +290,7 @@ function start(c) {
     if (!s.exists()) { setStatus("This planner has been closed."); return; }
     if (s.metadata.hasPendingWrites) return;
     const d = clone(s.data());
+    locked = d.locked === true; if (locked) for (const k in pend) delete pend[k];
     st.info = d.info || {}; st.party = d.party || {};
     st.timeline = d.timeline || null; st.ceremony = d.ceremony || null;
     st.toasts = d.toasts || null; st.blessing = d.blessing || null;
@@ -289,7 +302,8 @@ function start(c) {
     }
     for (const k in pend) setP(k, clone(pend[k]));   // keep edits not yet sent
     renderAll();
-    if (!saving && !Object.keys(pend).length) setStatus("Up to date · changes save automatically");
+    if (locked) setStatus("Locked · no changes can be made right now");
+    else if (!saving && !Object.keys(pend).length) setStatus("Up to date · changes save automatically");
   }, () => setStatus("Lost the connection. Reload the page to keep editing."));
 }
 $("#gf").addEventListener("submit", e => {
