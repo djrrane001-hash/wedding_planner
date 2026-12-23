@@ -4,7 +4,7 @@
 <link rel="icon" href="logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Manrope:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=19">
+<link rel="stylesheet" href="style.css?v=20">
 </head><body>
 <div class="gate" id="gate">
  <form id="gf">
@@ -107,6 +107,7 @@
    <label for="p-ggp">Groom's grandparents</label><input id="p-ggp" data-p="gGrand">
    <label for="p-gpar" style="margin-top:12px">Groom's parents</label><input id="p-gpar" data-p="gParents"></div>
  </div>
+ <div class="card sn" style="margin-top:20px"><label for="n-notesParty">Special notes</label><textarea id="n-notesParty" data-k="notesParty" aria-label="Wedding party notes" placeholder="Anything else we should know about this part of your day…"></textarea></div>
  <div class="card" style="margin-top:20px">
   <h3>More family to introduce</h3>
   <p class="hint" style="margin:0 0 6px">Step-parents, godparents or anyone else. Bride's side on the left, groom's side on the right.</p>
@@ -124,7 +125,6 @@
   <div class="card side"><h3>Best men</h3><div id="gHonor"></div><button class="add" data-add="party.gHonor" type="button">+ Add another</button></div>
  </div>
  <div class="card" style="margin-top:20px"><label for="p-ann">The two of you, exactly as you want to be announced</label><input id="p-ann" data-p="announce" placeholder="For example: Mr. and Mrs. Jordan Smith"></div>
- <div class="card sn" style="margin-top:20px"><label for="n-notesParty">Special notes</label><textarea id="n-notesParty" data-k="notesParty" aria-label="Wedding party notes" placeholder="Anything else we should know about this part of your day…"></textarea></div>
 </div></section>
 
 <section id="order" class="band"><div class="wrap">
@@ -134,9 +134,16 @@
   <div id="evs"></div>
   <button class="add" data-add="timeline" type="button">+ Add a moment</button>
  </div>
- <div class="two" style="margin-top:20px">
-  <div class="card"><h3>Toasts, in speaking order</h3><div id="toasts"></div><button class="add" data-add="toasts" type="button">+ Add a speaker</button></div>
-  <div class="card"><h3>Prayer or blessing over the food</h3><div id="blessing"></div><button class="add" data-add="blessing" type="button">+ Add a name</button></div>
+ <div class="card" style="margin-top:20px;max-width:720px"><h3>Toasts, in speaking order</h3><div id="toasts"></div><button class="add" data-add="toasts" type="button">+ Add a speaker</button>
+  <h3 style="margin-top:26px">Do you want to open it up to guests?</h3>
+  <p class="hint" style="margin:0 0 10px">Guests can be invited to say a few words after the planned toasts.</p>
+  <div class="chips" id="tAsk"><button type="button" class="chip" data-v="no" aria-pressed="true">No</button><button type="button" class="chip" data-v="yes" aria-pressed="false">Yes</button></div>
+  <div id="tOpen" hidden>
+   <p class="hint" style="margin:0 0 10px">How should we limit it? Pick the number of guests or an amount of time.</p>
+   <div class="chips" id="tByAsk"><button type="button" class="chip" data-v="guests" aria-pressed="false">Number of guests</button><button type="button" class="chip" data-v="time" aria-pressed="false">Amount of time</button></div>
+   <div id="tGuests" style="max-width:260px" hidden><label for="f-tg">How many guests?</label><input id="f-tg" data-k="toastGuests" data-num="3" inputmode="numeric" placeholder="e.g. 5"></div>
+   <div id="tTime" style="max-width:260px" hidden><label for="f-tm">How many minutes?</label><input id="f-tm" data-k="toastMinutes" data-num="3" inputmode="numeric" placeholder="e.g. 10"></div>
+  </div>
  </div>
  <div class="card sn" style="margin-top:20px"><label for="n-notesRec">Special notes</label><textarea id="n-notesRec" data-k="notesRec" aria-label="Reception notes" placeholder="Anything else we should know about this part of your day…"></textarea></div>
 </div></section>
@@ -171,15 +178,18 @@
 </div></section>
 
 <section class="band"><div class="wrap foot">
- <div style="max-width:460px"><h3>All set?</h3><div class="hint" style="margin:0 0 12px">Once you've filled this in, we'll go over it together before the big day.</div>
- <button class="btn fin" id="fin" type="button" aria-pressed="false">We're finished</button><p class="hint" id="finHint" style="margin:8px 0 0"></p></div>
+ <div style="max-width:460px"><h3>All set?</h3>
+ <p class="hint" id="finHint" style="margin:0 0 12px"></p>
+ <button class="btn fin" id="fin" type="button" aria-pressed="false">We're finished</button>
+ <p class="hint" style="margin:10px 0 0">We'll let Clean Vibes Entertainment know you've finished, and we'll go over it together before the big day.</p>
+</div>
  <div><button class="btn" id="word" type="button">Download Word doc</button>
  <p class="hint" style="margin:8px 0 0">Opens in Microsoft Word or Google Docs. For Google Docs, upload it to Google Drive and choose Open with → Google Docs.</p></div>
 </div></section>
 </main>
 
 </div>
-<script src="docx.umd.js?v=19" defer></script>
-<script src="word.js?v=19" defer></script>
-<script type="module" src="planner.js?v=19"></script>
+<script src="docx.umd.js?v=20" defer></script>
+<script src="word.js?v=20" defer></script>
+<script type="module" src="planner.js?v=20"></script>
 </body></html>

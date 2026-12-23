@@ -7,6 +7,25 @@ A reusable online planning packet for Clean Vibes Entertainment. You make one pl
 
 ## Change log
 
+### Version 18 — December 23, 2026
+
+**Wedding party introductions**
+- The **Special notes** box moved up, above "More family to introduce".
+
+**Toasts (prayer / blessing removed)**
+- Removed the "Prayer or blessing over the food" box (planner and Word doc).
+- Added the question **"Do you want to open it up to guests?"** (defaults to No). On Yes they choose **Number of guests** or **Amount of time** and type the number (guests, or minutes). The Word doc shows "Open to guests: Yes, up to 6 guests" or "about 10 minutes".
+
+**Bottom of the planner**
+- Removed "Once you've filled this in, we'll go over it together before the big day."
+- The **We're finished** button now sits under "Done filling in everything you want to? …". Under the button it says: "We'll let Clean Vibes Entertainment know you've finished, and we'll go over it together before the big day."
+
+**Email when a couple taps We're finished**
+- New file **notify-config.js**. Tapping We're finished sends an email to cleanvibesent@gmail.com with the couple's name and a link to their planner (no more than one email per 10 minutes per planner; un-finishing never emails).
+- **One-time setup:** go to web3forms.com, enter cleanvibesent@gmail.com, and they email you a free access key. Paste it between the quotes in notify-config.js and upload that file. Until a key is there, nothing is emailed (the red Finished tag on the admin page still works).
+
+**Files that changed:** index.html, planner.js, word.js, admin.html, **notify-config.js (new)**
+
 ### Version 17 — December 23, 2026
 
 **Filled-in percentage is fairer**

@@ -116,11 +116,11 @@ window.cvWord = (function () {
       ...ev.map((r, k) => ({ cells: [cell(String(k + 1)), cell(r.name), cell(fmtTime(r.time)), cell(songCell(r))] }))], [5, 41, 15, 39]));
     kids.push(...noteFor("notesRec"));
 
-    const toasts = (w.toasts || []).filter(r => r.name), bless = (w.blessing || []).filter(r => r.name);
-    if (toasts.length || bless.length) {
-      kids.push(h("Toasts & blessing"));
-      kids.push(para([t("Toasts, in order: ", { bold: true }), t(toasts.map((r, k) => `${k + 1}. ${r.name}`).join("   "))]));
-      kids.push(para([t("Prayer / blessing: ", { bold: true }), t(bless.map(r => r.name).join(", "))]));
+    const toasts = (w.toasts || []).filter(r => r.name);
+    if (toasts.length || i.toastOpen === "yes") {
+      kids.push(h("Toasts"));
+      if (toasts.length) kids.push(para([t("Toasts, in order: ", { bold: true }), t(toasts.map((r, k) => `${k + 1}. ${r.name}`).join("   "))]));
+      if (i.toastOpen === "yes") kids.push(para([t("Open to guests: ", { bold: true }), t("Yes" + (i.toastBy === "guests" && i.toastGuests ? `, up to ${i.toastGuests} guests` : i.toastBy === "time" && i.toastMinutes ? `, about ${i.toastMinutes} minutes` : ""))]));
     }
     kids.push(h("Music vibe"));
     kids.push(para([t("Dinner: ", { bold: true }), t([...(i.dinnerGenres || []), i.dinnerOther].filter(Boolean).join(", "))]));

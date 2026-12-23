@@ -1,6 +1,7 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getFirestore, doc, getDoc, updateDoc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import { firebaseConfig } from "./firebase-config.js";
+import { NOTIFY } from "./notify-config.js";
 
 const fs = getFirestore(initializeApp(firebaseConfig));
 const $ = s => document.querySelector(s);
@@ -21,7 +22,7 @@ const ROLES = {
 };
 
 /* ---------- state ---------- */
-const st = { info: {}, party: {}, timeline: null, ceremony: null, toasts: null, blessing: null, songs: {} };
+const st = { info: {}, party: {}, timeline: null, ceremony: null, toasts: null, songs: {} };
 const getP = p => p.split(".").reduce((o, k) => o?.[k], st);
 function setP(p, v) { const ks = p.split("."), last = ks.pop(); let o = st; for (const k of ks) { if (!o[k] || typeof o[k] !== "object") o[k] = {}; o = o[k]; } o[last] = v; }
 
@@ -97,7 +98,7 @@ function bindChips(id, key) {
 }
 
 /* ---------- yes / no questions: ceremony music, cocktail hour, cocktail song request (all default to No) ---------- */
-const YN = [["#cerAsk", "ceremony", "#cerCard"], ["#ckAsk", "cocktail", "#ckCard"], ["#ckSongAsk", "cocktailSongs", "#ckSongs"]];
+const YN = [["#cerAsk", "ceremony", "#cerCard"], ["#tAsk", "toastOpen", "#tOpen"], ["#ckAsk", "cocktail", "#ckCard"], ["#ckSongAsk", "cocktailSongs", "#ckSongs"]];
 function renderYN() {
   for (const [ask, key, target] of YN) {
     const v = st.info[key] || "no";
@@ -106,6 +107,14 @@ function renderYN() {
   }
 }
 for (const [ask, key] of YN) $(ask).addEventListener("click", e => { const b = e.target.closest(".chip"); if (!b) return; put("info." + key, b.dataset.v, 0); renderYN(); });
+
+// Open toasts to guests: limit by number of guests or by minutes
+function renderTBy() {
+  const v = st.info.toastBy || "";
+  document.querySelectorAll("#tByAsk .chip").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === v));
+  $("#tGuests").hidden = v !== "guests"; $("#tTime").hidden = v !== "time";
+}
+$("#tByAsk").addEventListener("click", e => { const b = e.target.closest(".chip"); if (!b) return; put("info.toastBy", b.dataset.v, 0); renderTBy(); });
 
 /* ---------- role picker (dropdown + "Other" box) ---------- */
 function rolePick(f, val, opts, label) {
@@ -149,7 +158,6 @@ const LISTS = {
     row: (r, i) => `<div class="ln t">${inp("name", r.name, "Moment", "Moment " + (i + 1))}${inp("time", r.time, "", "Start time", "", "time")}</div><div class="ln">${inp("song", r.song, "Artist – song", "Song")}${inp("link", r.link, "YouTube link (optional)", "Song link", "lk")}</div>${inp("note", r.note, "Notes (optional)", "Notes", "nt")}`,
   },
   "toasts": { box: "#toasts", min: 3, blank: () => ({ name: "" }), row: (r, i) => inp("name", r.name, "Name", "Toast speaker " + (i + 1)) },
-  "blessing": { box: "#blessing", min: 1, blank: () => ({ name: "" }), row: (r, i) => inp("name", r.name, "Name", "Blessing " + (i + 1)) },
 };
 for (const [l, n] of [["dinner", 10], ["dance", 10], ["dnp", 3], ["cocktail", 5]]) LISTS["songs." + l] = {
   noMove: true,   // song lists aren't ranked, so no up/down arrows
@@ -238,7 +246,7 @@ function hero() {
   $("#hPct").textContent = pct + "%"; $("#hBar").style.width = pct + "%";
 }
 function renderAll() {
-  fillFields(); chips("#g-dinner", DIN, "dinnerGenres"); chips("#g-party", PAR, "partyGenres"); chips("#g-cock", CKT, "cocktailGenres"); renderYN(); renderFin();
+  fillFields(); chips("#g-dinner", DIN, "dinnerGenres"); chips("#g-party", PAR, "partyGenres"); chips("#g-cock", CKT, "cocktailGenres"); renderYN(); renderTBy(); renderFin();
   for (const p in LISTS) render(p); hero(); applyLock();
 }
 
@@ -262,7 +270,19 @@ function renderFin() {
   b.classList.toggle("on", on); b.setAttribute("aria-pressed", on);
   $("#finHint").textContent = on ? "Thank you! Your planner shows 100%. You can still make changes any time. Tap the button again to take the finished mark off." : "Done filling in everything you want to? Tap here and your planner will show 100%. You can still make changes after.";
 }
-$("#fin").addEventListener("click", () => { put("info.finished", !st.info.finished, 0); renderFin(); });
+// Emails the DJ (through Web3Forms, see notify-config.js). At most one email every 10 minutes per planner.
+async function notifyDJ() {
+  if (!NOTIFY.key) return;
+  const last = +st.info.finishedEmailAt || 0; if (Date.now() - last < 10 * 60 * 1000) return;
+  put("info.finishedEmailAt", Date.now(), 0);
+  const link = new URL("./?w=" + curCode, location.href).href, couple = st.info.couple || "A couple";
+  try {
+    await fetch("https://api.web3forms.com/submit", { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify({ access_key: NOTIFY.key, subject: couple + " finished their wedding planner", from_name: "Clean Vibes Planner",
+        message: couple + " tapped \"We're finished\" on their wedding planner.\n\nOpen their planner: " + link + "\n\nUse their wedding date to open it." }) });
+  } catch { }
+}
+$("#fin").addEventListener("click", () => { const on = !st.info.finished; put("info.finished", on, 0); renderFin(); if (on) notifyDJ(); });
 $("#word").addEventListener("click", async () => {
   try { await window.cvWord.download(st); } catch { setStatus("Couldn't make the Word doc. Try again."); }
 });
@@ -289,7 +309,9 @@ async function open(c, pin) {
   if (!params.get("w")) history.replaceState(null, "", "?w=" + encodeURIComponent(c));
   start(c);
 }
+let curCode = "";
 function start(c) {
+  curCode = c;
   $("#gate").hidden = true; $("#planner").hidden = false;
   ref = doc(fs, "weddings", c);
   renderAll(); setStatus("Connecting…");
@@ -300,7 +322,7 @@ function start(c) {
     locked = d.locked === true; if (locked) for (const k in pend) delete pend[k];
     st.info = d.info || {}; st.party = d.party || {};
     st.timeline = d.timeline || null; st.ceremony = d.ceremony || null;
-    st.toasts = d.toasts || null; st.blessing = d.blessing || null;
+    st.toasts = d.toasts || null;
     songsLegacy = Array.isArray(d.songs);
     st.songs = (d.songs && !songsLegacy) ? d.songs : {};
     const P = st.party;   // version 3 kept grandparents and parents as pair lists
