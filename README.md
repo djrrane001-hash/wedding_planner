@@ -11,6 +11,7 @@ A reusable online planning packet for Clean Vibes Entertainment. You make one pl
 
 **Word doc layout**
 - The **Introductions** section now always starts at the top of page 2. Page 1 holds the logo, title, details, and the Ceremony music and Cocktail hour sections when they're Yes.
+- If **both** ceremony music and cocktail hour are Yes, the logo is printed a little smaller so everything still fits on page 1 and Introductions stays on page 2.
 - Bottom margin increased from 0.75 inch to **0.9 inch** (top stays 0.75 inch).
 
 **Files that changed:** word.js

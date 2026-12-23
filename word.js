@@ -68,7 +68,9 @@ window.cvWord = (function () {
     const noteFor = k => i[k] ? [para([t("Special notes: ", { bold: true }), t(i[k])])] : [];
     const kids = [];
     const C = AlignmentType.CENTER;
-    if (logoBytes) kids.push(new Paragraph({ alignment: C, children: [new ImageRun({ data: logoBytes, transformation: { width: 220, height: 206 } })] }));
+    // When both ceremony music and cocktail hour are filled in, page 1 gets crowded, so the logo shrinks to keep Introductions on page 2.
+    const LOGO = i.ceremony === "yes" && i.cocktail === "yes" ? { width: 154, height: 144 } : { width: 220, height: 206 };
+    if (logoBytes) kids.push(new Paragraph({ alignment: C, children: [new ImageRun({ data: logoBytes, transformation: LOGO })] }));
     kids.push(para(t("Wedding Day Sheet", { color: RED, bold: true, size: 46 }), { alignment: C }));
     kids.push(new Paragraph({ alignment: C, children: [new TextRun({ text: i.couple || "Wedding", bold: true, size: 44 })], spacing: { after: 160 } }));
     const times = [fmtTime(i.time), fmtTime(i.endTime)].filter(Boolean).join(" – ");
