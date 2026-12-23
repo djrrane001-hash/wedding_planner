@@ -39,8 +39,8 @@ window.cvWord = (function () {
     const t = (text, o = {}) => new TextRun({ text: String(text ?? ""), size: 22, ...o });
     const para = (runs, o = {}) => new Paragraph({ children: Array.isArray(runs) ? runs : [runs], spacing: { after: 60 }, ...o });
     const link = url => /^https?:\/\//i.test(url || "") ? new ExternalHyperlink({ link: url, children: [new TextRun({ text: url, style: "Hyperlink", size: 18, color: "1155CC", underline: {} })] }) : t(url || "", { size: 18 });
-    const h = text => new Paragraph({ children: [new TextRun({ text, bold: true, size: 28, color: RED })], spacing: { before: 280, after: 100 },
-      border: { bottom: { style: BorderStyle.SINGLE, size: 8, color: RED, space: 2 } }, keepNext: true });
+    const h = (text, o = {}) => new Paragraph({ children: [new TextRun({ text, bold: true, size: 28, color: RED })], spacing: { before: 280, after: 100 },
+      border: { bottom: { style: BorderStyle.SINGLE, size: 8, color: RED, space: 2 } }, keepNext: true, ...o });
     // Cells are built by table() so each one gets an exact, fixed width.
     const cell = (content, o = {}) => ({ content, o });
     const head = text => cell(para(t(text, { bold: true })), { shading: { type: ShadingType.CLEAR, color: "auto", fill: "F1F1F1" } });
@@ -94,7 +94,7 @@ window.cvWord = (function () {
       kids.push(...noteFor("notesCock"));
     }
 
-    kids.push(h("Introductions (in order)"));
+    kids.push(h("Introductions (in order)", { pageBreakBefore: true }));   // always starts on a fresh page
     const pairs = (p.pairs || []).filter(r => r.b || r.g);
     const bh = (p.bHonor || []).filter(r => r.name), gh = (p.gHonor || []).filter(r => r.name);
     const hon = Math.max(bh.length, gh.length);
@@ -132,10 +132,10 @@ window.cvWord = (function () {
     kids.push(para(t("Dance requests", { bold: true }), { spacing: { before: 160, after: 60 } }), ...songList("dance"), ...noteFor("notesSongs"));
     kids.push(h("Do not play"), ...songList("dnp", false), ...noteFor("notesDnp"));
 
-    // Page is US Letter with 0.75in top and bottom, so printers never clip the logo or the last line.
+    // Page is US Letter with 0.75in top and 0.9in bottom, so printers never clip the logo or the last line.
     return new Document({ creator: "Clean Vibes Entertainment", title: (i.couple || "Wedding") + " day sheet",
       styles: { default: { document: { run: { font: "Calibri", size: 22 } } } },
-      sections: [{ properties: { page: { size: { width: 12240, height: 15840 }, margin: { top: 1080, bottom: 1080, left: 900, right: 900, header: 540, footer: 540 } } }, children: kids }] });
+      sections: [{ properties: { page: { size: { width: 12240, height: 15840 }, margin: { top: 1080, bottom: 1296, left: 900, right: 900, header: 540, footer: 540 } } }, children: kids }] });
   }
 
   async function download(w) {

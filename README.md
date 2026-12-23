@@ -7,6 +7,14 @@ A reusable online planning packet for Clean Vibes Entertainment. You make one pl
 
 ## Change log
 
+### Version 20 — December 23, 2026
+
+**Word doc layout**
+- The **Introductions** section now always starts at the top of page 2. Page 1 holds the logo, title, details, and the Ceremony music and Cocktail hour sections when they're Yes.
+- Bottom margin increased from 0.75 inch to **0.9 inch** (top stays 0.75 inch).
+
+**Files that changed:** word.js
+
 ### Version 19 — December 23, 2026
 
 **Word doc printing: page size and margins**
