@@ -32,7 +32,7 @@ function lastChange(w) {
 }
 function render() {
   $("#rows").innerHTML = list.length ? list.map(w => `<tr data-id="${esc(w.id)}"><td>${esc(w.info?.couple || "")}${w.locked ? `<span class="tag">Locked</span>` : ""}</td>
-    <td>${editId === w.id ? `<input type="date" class="sm" id="newDate" value="${esc(w.pin)}" aria-label="New wedding date" style="min-height:40px">` : esc(fmt(w.pin))}</td><td>${pct(w)}%</td><td>${lastChange(w)}</td>
+    <td data-l="Wedding date">${editId === w.id ? `<input type="date" class="sm" id="newDate" value="${esc(w.pin)}" aria-label="New wedding date" style="min-height:40px">` : esc(fmt(w.pin))}</td><td data-l="Filled in">${pct(w)}%${w.info?.finished ? ` <span class="tag">Finished</span>` : ""}</td><td data-l="Last change">${lastChange(w)}</td>
     <td><div class="acts">${editId === w.id
       ? `<button class="sm" data-a="saveDate" type="button">Save date</button><button class="sm" data-a="cancelDate" type="button">Cancel</button>`
       : `<a class="sm" href="${esc(linkFor(w.id))}" target="_blank" rel="noopener">Open</a><button class="sm" data-a="copy" type="button">Copy link</button><button class="sm" data-a="word" type="button">Word doc</button>

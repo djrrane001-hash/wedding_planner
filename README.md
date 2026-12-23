@@ -7,6 +7,42 @@ A reusable online planning packet for Clean Vibes Entertainment. You make one pl
 
 ## Change log
 
+### Version 17 — December 23, 2026
+
+**Filled-in percentage is fairer**
+- When a couple removes a row with the **×**, the percentage now aims at one fewer. For example, if they only need 8 reception moments and remove the other 7, or remove 5 dinner song rows, they can still reach 100%. This applies to wedding party pairs (target 4), reception moments (10), dinner songs (10), dance songs (10) and ceremony songs (5, only if ceremony music is Yes).
+- Dinner and dance lists always show 10 boxes, so for those two the removals are counted behind the scenes (saved as cut_dinner and cut_dance).
+
+**New "We're finished" button**
+- At the bottom of the planner. Tapping it sets the planner to **100%** and the button turns red and says "Marked as finished ✓". Tap it again to undo. They can keep editing either way.
+- On the admin page a couple who tapped it shows a red **Finished** tag next to their percentage.
+
+**Files that changed:** index.html, planner.js, style.css, word.js, admin.js, admin.html
+
+### Version 16 — December 23, 2026
+
+**New section order (planner page and Word doc)**
+Details → Ceremony music → **Cocktail hour (new)** → Wedding party introductions → Reception order of events → Music vibe → Reception song requests → Do not play. The menu bar follows the same order.
+
+**New: Cocktail hour**
+- Asks "Will there be a cocktail hour with music?" Defaults to **No**.
+- If Yes: pick the music styles (plus an "other" box), two **playlist** boxes (Spotify, YouTube or iTunes links), and a second question, "Do you have a specific song request?" (defaults to **No**).
+- If that is Yes: a cocktail hour song list (artist, song title, YouTube link) with 5 blank rows and an "Add a song" button.
+- A special notes box at the bottom. Everything shows in the Word doc when the answer is Yes.
+- The cocktail hour is **not** counted in the filled-in percentage yet.
+
+**Special notes instead of "general notes?" questions**
+- Removed the "Any general notes for this section? No / Yes" questions everywhere. Each section now just has a **Special notes** box that is always showing (Ceremony and Cocktail hour show theirs once the answer is Yes). Notes already typed are kept. Notes show in the Word doc as "Special notes".
+
+**Song requests**
+- Section renamed **Reception song requests**. "Dinner & general" is now just **Dinner list**.
+- **Do not play** has no YouTube link box any more (planner and Word doc).
+
+**Admin page on a phone**
+- Each couple is now a card: name, wedding date, filled in and last change on top, and the buttons in a grid along the **bottom** of the card instead of down the side.
+
+**Files that changed:** index.html, planner.js, style.css, word.js, admin.js, admin.html
+
 ### Version 15 — December 18, 2026
 
 **Song requests**

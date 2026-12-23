@@ -9,6 +9,7 @@ const uid = () => Math.random().toString(36).slice(2, 10);
 const clone = v => JSON.parse(JSON.stringify(v));
 
 const DIN = ["Gospel", "Country", "New R&B", "Old school R&B", "80's", "90's", "Jazz", "Instrumental", "Up-tempo"];
+const CKT = ["Jazz", "Instrumental", "Acoustic", "Lounge", "Gospel", "Country", "New R&B", "Old school R&B", "80's", "90's", "Pop", "Up-tempo"];
 const PAR = ["Gospel", "Country", "R&B", "80's", "90's", "2000's", "Reggae", "Hip-hop", "Pop", "Top 40", "Rock"];
 const EV0 = ["Wedding ceremony", "Guests arrive at reception", "Bridal party introductions", "Couple's entrance", "First dance", "Father/daughter dance", "Mother/son dance", "Dinner / prayer", "Toasts", "Cake cutting", "Bouquet toss", "Garter removal", "Garter toss", "Dancing", "Last dance"];
 const CER0 = ["Parents / grandparents walk", "Officiant / groom walk", "Bridal party entrance", "Bride entrance", "Recessional exit walk"];
@@ -95,26 +96,16 @@ function bindChips(id, key) {
   });
 }
 
-/* ---------- ceremony yes / no ---------- */
-function renderCer() {
-  const v = st.info.ceremony || "no";
-  document.querySelectorAll("#cerAsk .chip").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === v));
-  $("#cerCard").hidden = v !== "yes";
+/* ---------- yes / no questions: ceremony music, cocktail hour, cocktail song request (all default to No) ---------- */
+const YN = [["#cerAsk", "ceremony", "#cerCard"], ["#ckAsk", "cocktail", "#ckCard"], ["#ckSongAsk", "cocktailSongs", "#ckSongs"]];
+function renderYN() {
+  for (const [ask, key, target] of YN) {
+    const v = st.info[key] || "no";
+    document.querySelectorAll(ask + " .chip").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === v));
+    $(target).hidden = v !== "yes";
+  }
 }
-/* ---------- "any general notes?" toggles ---------- */
-function renderAsks() {
-  document.querySelectorAll("[data-ask]").forEach(box => {
-    const k = box.dataset.ask, on = st.info[k + "On"] || (st.info[k] ? "yes" : "no");
-    box.querySelectorAll(".chip").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === on));
-    $("#n-" + k).hidden = on !== "yes";
-  });
-}
-document.querySelectorAll("[data-ask]").forEach(box => box.addEventListener("click", e => {
-  const b = e.target.closest(".chip"); if (!b) return;
-  put("info." + box.dataset.ask + "On", b.dataset.v, 0); renderAsks();
-  if (b.dataset.v === "yes") $("#n-" + box.dataset.ask).focus();
-}));
-$("#cerAsk").addEventListener("click", e => { const b = e.target.closest(".chip"); if (!b) return; put("info.ceremony", b.dataset.v, 0); renderCer(); });
+for (const [ask, key] of YN) $(ask).addEventListener("click", e => { const b = e.target.closest(".chip"); if (!b) return; put("info." + key, b.dataset.v, 0); renderYN(); });
 
 /* ---------- role picker (dropdown + "Other" box) ---------- */
 function rolePick(f, val, opts, label) {
@@ -160,10 +151,13 @@ const LISTS = {
   "toasts": { box: "#toasts", min: 3, blank: () => ({ name: "" }), row: (r, i) => inp("name", r.name, "Name", "Toast speaker " + (i + 1)) },
   "blessing": { box: "#blessing", min: 1, blank: () => ({ name: "" }), row: (r, i) => inp("name", r.name, "Name", "Blessing " + (i + 1)) },
 };
-for (const [l, n] of [["dinner", 10], ["dance", 10], ["dnp", 3]]) LISTS["songs." + l] = {
+for (const [l, n] of [["dinner", 10], ["dance", 10], ["dnp", 3], ["cocktail", 5]]) LISTS["songs." + l] = {
   noMove: true,   // song lists aren't ranked, so no up/down arrows
-  box: "#s-" + l, min: n, cnt: "#cnt-" + l, blank: () => ({ artist: "", title: "", link: "" }),
-  row: (r, i) => `<div class="ln s3">${inp("artist", r.artist, "Artist", "Artist " + (i + 1), "sm2")}${inp("title", r.title, "Song title", "Song title " + (i + 1), "sm2")}${inp("link", r.link, "YouTube link (optional)", "Link " + (i + 1), "sm2 lk")}</div>`,
+  box: "#s-" + l, min: n, cnt: "#cnt-" + l, blank: () => l === "dnp" ? { artist: "", title: "" } : { artist: "", title: "", link: "" },
+  // The Do not play list has no YouTube link box.
+  row: (r, i) => l === "dnp"
+    ? `<div class="ln">${inp("artist", r.artist, "Artist", "Artist " + (i + 1), "sm2")}${inp("title", r.title, "Song title", "Song title " + (i + 1), "sm2")}</div>`
+    : `<div class="ln s3">${inp("artist", r.artist, "Artist", "Artist " + (i + 1), "sm2")}${inp("title", r.title, "Song title", "Song title " + (i + 1), "sm2")}${inp("link", r.link, "YouTube link (optional)", "Link " + (i + 1), "sm2 lk")}</div>`,
 };
 
 /* ---------- generic list engine ---------- */
@@ -204,7 +198,11 @@ function bindList(path) {
     const b = e.target.closest("[data-a]"); if (!b || b.disabled) return;
     const a = b.dataset.a, i = +b.closest(".lrow").dataset.i, L = own(path);
     let j = i;
-    if (a === "rm") { L.splice(i, 1); j = Math.min(i, L.length - 1); }
+    if (a === "rm") {
+      L.splice(i, 1); j = Math.min(i, L.length - 1);
+      // Removing a dinner or dance song row means they aren't doing it, so the percentage aims at one fewer.
+      const m = /^songs\.(dinner|dance)$/.exec(path); if (m) put("info.cut_" + m[1], (st.info["cut_" + m[1]] || 0) + 1, 500);
+    }
     else { j = a === "up" ? i - 1 : i + 1; if (j < 0 || j >= L.length) return; [L[i], L[j]] = [L[j], L[i]]; }
     save(path); render(path, true);
     const nb = box.querySelector(`.lrow[data-i="${j}"] [data-a="${a}"]`); nb && !nb.disabled && nb.focus();
@@ -240,7 +238,7 @@ function hero() {
   $("#hPct").textContent = pct + "%"; $("#hBar").style.width = pct + "%";
 }
 function renderAll() {
-  fillFields(); chips("#g-dinner", DIN, "dinnerGenres"); chips("#g-party", PAR, "partyGenres"); renderCer(); renderAsks();
+  fillFields(); chips("#g-dinner", DIN, "dinnerGenres"); chips("#g-party", PAR, "partyGenres"); chips("#g-cock", CKT, "cocktailGenres"); renderYN(); renderFin();
   for (const p in LISTS) render(p); hero(); applyLock();
 }
 
@@ -257,12 +255,20 @@ $("#evs").addEventListener("pointerdown", e => {
   L[i] = { ...L[i], time: el.value }; save("timeline");
 });
 
+/* ---------- "We're finished" ---------- */
+function renderFin() {
+  const on = !!st.info.finished, b = $("#fin");
+  b.textContent = on ? "Marked as finished ✓" : "We're finished";
+  b.classList.toggle("on", on); b.setAttribute("aria-pressed", on);
+  $("#finHint").textContent = on ? "Thank you! Your planner shows 100%. You can still make changes any time. Tap the button again to take the finished mark off." : "Done filling in everything you want to? Tap here and your planner will show 100%. You can still make changes after.";
+}
+$("#fin").addEventListener("click", () => { put("info.finished", !st.info.finished, 0); renderFin(); });
 $("#word").addEventListener("click", async () => {
   try { await window.cvWord.download(st); } catch { setStatus("Couldn't make the Word doc. Try again."); }
 });
 
 /* ---------- sign-in gate and live connection ---------- */
-bindChips("#g-dinner", "dinnerGenres"); bindChips("#g-party", "partyGenres");
+bindChips("#g-dinner", "dinnerGenres"); bindChips("#g-party", "partyGenres"); bindChips("#g-cock", "cocktailGenres");
 for (const p in LISTS) bindList(p);
 
 const params = new URLSearchParams(location.search);

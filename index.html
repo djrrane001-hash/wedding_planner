@@ -4,7 +4,7 @@
 <link rel="icon" href="logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Manrope:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=17">
+<link rel="stylesheet" href="style.css?v=19">
 </head><body>
 <div class="gate" id="gate">
  <form id="gf">
@@ -39,7 +39,7 @@
 <div class="lockbar" id="lockbar" hidden><b>This planner is locked.</b> Clean Vibes Entertainment has closed it for changes. You can still look through it and download the Word doc. Contact us if you need to change something.</div>
 
 <nav class="scroll" aria-label="Sections">
- <a href="#details">Details</a><a href="#vibe">Music vibe</a><a href="#party">Wedding party</a><a href="#ceremony">Ceremony</a><a href="#order">Reception order</a><a href="#requests">Song requests</a><a href="#dnp">Do not play</a>
+ <a href="#details">Details</a><a href="#ceremony">Ceremony</a><a href="#cocktail">Cocktail hour</a><a href="#party">Wedding party</a><a href="#order">Reception order</a><a href="#vibe">Music vibe</a><a href="#requests">Reception songs</a><a href="#dnp">Do not play</a>
 </nav>
 
 <main id="app">
@@ -59,16 +59,41 @@
  </div>
 </div></section>
 
-<section id="vibe" class="band"><div class="wrap">
- <h2>Your music vibe</h2>
- <p class="lead">Tap every style you'd like to hear. Pick as many as you want.</p>
- <h3>Dinner music</h3>
- <div class="chips" id="g-dinner"></div>
- <div style="max-width:420px"><label for="f-dother">Other dinner styles</label><input id="f-dother" data-k="dinnerOther"></div>
- <h3 style="margin-top:26px">Party music</h3>
- <div class="chips" id="g-party"></div>
- <div style="max-width:420px"><label for="f-pother">Other party styles</label><input id="f-pother" data-k="partyOther"></div>
- <div style="margin-top:22px"><label for="f-notes">Special notes</label><textarea id="f-notes" data-k="notes" placeholder="Anything we should know: surprise moments, cultural traditions, songs that mean something to you…"></textarea></div>
+<section id="ceremony" class="band"><div class="wrap">
+ <h2>Ceremony music</h2>
+ <p class="lead">Is Clean Vibes playing music for your ceremony?</p>
+ <div class="chips" id="cerAsk"><button type="button" class="chip" data-v="no" aria-pressed="true">No, just the reception</button><button type="button" class="chip" data-v="yes" aria-pressed="false">Yes, play our ceremony</button></div>
+ <div class="card" id="cerCard" hidden>
+  <p class="hint" style="margin:0 0 6px">Want a specific version of a song? Paste its YouTube link in the link box.</p>
+  <div id="cers"></div>
+  <button class="add" data-add="ceremony" type="button">+ Add a moment</button>
+ <div class="sn" style="margin-top:20px;border-top:1px solid var(--line);padding-top:14px"><label for="n-notesCer">Special notes</label><textarea id="n-notesCer" data-k="notesCer" aria-label="Ceremony notes" placeholder="Anything else we should know about this part of your day…"></textarea></div>
+ </div>
+</div></section>
+
+<section id="cocktail" class="band"><div class="wrap">
+ <h2>Cocktail hour</h2>
+ <p class="lead">Will there be a cocktail hour with music?</p>
+ <div class="chips" id="ckAsk"><button type="button" class="chip" data-v="no" aria-pressed="true">No cocktail hour</button><button type="button" class="chip" data-v="yes" aria-pressed="false">Yes, we're having one</button></div>
+ <div class="card" id="ckCard" hidden>
+  <h3>What kind of music do you want?</h3>
+  <p class="hint" style="margin:0 0 10px">Tap every style you'd like to hear. Pick as many as you want.</p>
+  <div class="chips" id="g-cock"></div>
+  <div style="max-width:420px"><label for="f-cother">Other cocktail hour styles</label><input id="f-cother" data-k="cocktailOther"></div>
+  <h3 style="margin-top:26px">Playlists</h3>
+  <p class="hint" style="margin:0 0 10px">Have a playlist? Paste a link from Spotify, YouTube or iTunes. There are two boxes in case you have two playlists.</p>
+  <div class="two">
+   <div><label for="f-pl1">Playlist 1 (Spotify, YouTube or iTunes)</label><input id="f-pl1" data-k="cocktailPlaylist1" placeholder="Paste the playlist link"></div>
+   <div><label for="f-pl2">Playlist 2 (Spotify, YouTube or iTunes)</label><input id="f-pl2" data-k="cocktailPlaylist2" placeholder="Paste the playlist link"></div>
+  </div>
+  <h3 style="margin-top:26px">Do you have a specific song request?</h3>
+  <div class="chips" id="ckSongAsk"><button type="button" class="chip" data-v="no" aria-pressed="true">No</button><button type="button" class="chip" data-v="yes" aria-pressed="false">Yes</button></div>
+  <div id="ckSongs" hidden>
+   <h3>Cocktail hour song requests <span class="cnt" id="cnt-cocktail"></span></h3>
+   <div id="s-cocktail"></div><button class="add" data-add="songs.cocktail" type="button">+ Add a song</button>
+  </div>
+  <div class="sn" style="margin-top:20px;border-top:1px solid var(--line);padding-top:14px"><label for="n-notesCock">Special notes</label><textarea id="n-notesCock" data-k="notesCock" aria-label="Cocktail hour notes" placeholder="Anything else we should know about this part of your day…"></textarea></div>
+ </div>
 </div></section>
 
 <section id="party" class="band"><div class="wrap">
@@ -99,27 +124,7 @@
   <div class="card side"><h3>Best men</h3><div id="gHonor"></div><button class="add" data-add="party.gHonor" type="button">+ Add another</button></div>
  </div>
  <div class="card" style="margin-top:20px"><label for="p-ann">The two of you, exactly as you want to be announced</label><input id="p-ann" data-p="announce" placeholder="For example: Mr. and Mrs. Jordan Smith"></div>
- <div class="card gn" style="margin-top:20px">
-  <h3>Any general notes for this section?</h3>
-  <div class="chips" data-ask="notesParty"><button type="button" class="chip" data-v="no" aria-pressed="true">No</button><button type="button" class="chip" data-v="yes" aria-pressed="false">Yes</button></div>
-  <textarea id="n-notesParty" data-k="notesParty" aria-label="Wedding party notes" placeholder="Anything else we should know about this part of your day…" hidden></textarea>
- </div>
-</div></section>
-
-<section id="ceremony" class="band"><div class="wrap">
- <h2>Ceremony music</h2>
- <p class="lead">Is Clean Vibes playing music for your ceremony?</p>
- <div class="chips" id="cerAsk"><button type="button" class="chip" data-v="no" aria-pressed="true">No, just the reception</button><button type="button" class="chip" data-v="yes" aria-pressed="false">Yes, play our ceremony</button></div>
- <div class="card" id="cerCard" hidden>
-  <p class="hint" style="margin:0 0 6px">Want a specific version of a song? Paste its YouTube link in the link box.</p>
-  <div id="cers"></div>
-  <button class="add" data-add="ceremony" type="button">+ Add a moment</button>
- <div class="gn" style="margin-top:20px;border-top:1px solid var(--line);padding-top:14px">
-  <h3>Any general notes for this section?</h3>
-  <div class="chips" data-ask="notesCer"><button type="button" class="chip" data-v="no" aria-pressed="true">No</button><button type="button" class="chip" data-v="yes" aria-pressed="false">Yes</button></div>
-  <textarea id="n-notesCer" data-k="notesCer" aria-label="Ceremony notes" placeholder="Anything else we should know about this part of your day…" hidden></textarea>
- </div>
- </div>
+ <div class="card sn" style="margin-top:20px"><label for="n-notesParty">Special notes</label><textarea id="n-notesParty" data-k="notesParty" aria-label="Wedding party notes" placeholder="Anything else we should know about this part of your day…"></textarea></div>
 </div></section>
 
 <section id="order" class="band"><div class="wrap">
@@ -133,47 +138,48 @@
   <div class="card"><h3>Toasts, in speaking order</h3><div id="toasts"></div><button class="add" data-add="toasts" type="button">+ Add a speaker</button></div>
   <div class="card"><h3>Prayer or blessing over the food</h3><div id="blessing"></div><button class="add" data-add="blessing" type="button">+ Add a name</button></div>
  </div>
- <div class="card gn" style="margin-top:20px">
-  <h3>Any general notes for this section?</h3>
-  <div class="chips" data-ask="notesRec"><button type="button" class="chip" data-v="no" aria-pressed="true">No</button><button type="button" class="chip" data-v="yes" aria-pressed="false">Yes</button></div>
-  <textarea id="n-notesRec" data-k="notesRec" aria-label="Reception notes" placeholder="Anything else we should know about this part of your day…" hidden></textarea>
- </div>
+ <div class="card sn" style="margin-top:20px"><label for="n-notesRec">Special notes</label><textarea id="n-notesRec" data-k="notesRec" aria-label="Reception notes" placeholder="Anything else we should know about this part of your day…"></textarea></div>
+</div></section>
+
+<section id="vibe" class="band"><div class="wrap">
+ <h2>Your music vibe</h2>
+ <p class="lead">Tap every style you'd like to hear. Pick as many as you want.</p>
+ <h3>Dinner music</h3>
+ <div class="chips" id="g-dinner"></div>
+ <div style="max-width:420px"><label for="f-dother">Other dinner styles</label><input id="f-dother" data-k="dinnerOther"></div>
+ <h3 style="margin-top:26px">Party music</h3>
+ <div class="chips" id="g-party"></div>
+ <div style="max-width:420px"><label for="f-pother">Other party styles</label><input id="f-pother" data-k="partyOther"></div>
+ <div style="margin-top:22px"><label for="f-notes">Special notes</label><textarea id="f-notes" data-k="notes" placeholder="Anything we should know: surprise moments, cultural traditions, songs that mean something to you…"></textarea></div>
 </div></section>
 
 <section id="requests" class="band"><div class="wrap">
- <h2>Song requests</h2>
+ <h2>Reception song requests</h2>
  <p class="lead">Add the songs you'd love to hear. Want a specific version? Paste its YouTube link in the link box.</p>
  <div class="songs">
-  <div class="card"><h3>Dinner &amp; general <span class="cnt" id="cnt-dinner"></span></h3><div id="s-dinner"></div><button class="add" data-add="songs.dinner" type="button">+ Add a song</button></div>
+  <div class="card"><h3>Dinner list <span class="cnt" id="cnt-dinner"></span></h3><div id="s-dinner"></div><button class="add" data-add="songs.dinner" type="button">+ Add a song</button></div>
   <div class="card"><h3>Dance requests <span class="cnt" id="cnt-dance"></span></h3><div id="s-dance"></div><button class="add" data-add="songs.dance" type="button">+ Add a song</button></div>
  </div>
- <div class="card gn" style="margin-top:20px">
-  <h3>Any general notes for this section?</h3>
-  <div class="chips" data-ask="notesSongs"><button type="button" class="chip" data-v="no" aria-pressed="true">No</button><button type="button" class="chip" data-v="yes" aria-pressed="false">Yes</button></div>
-  <textarea id="n-notesSongs" data-k="notesSongs" aria-label="Song request notes" placeholder="Anything else we should know about this part of your day…" hidden></textarea>
- </div>
+ <div class="card sn" style="margin-top:20px"><label for="n-notesSongs">Special notes</label><textarea id="n-notesSongs" data-k="notesSongs" aria-label="Song request notes" placeholder="Anything else we should know about this part of your day…"></textarea></div>
 </div></section>
 
 <section id="dnp" class="band"><div class="wrap">
  <h2>Do not play</h2>
  <p class="lead">Songs on this list won't be played, even if a guest requests them.</p>
  <div class="card dnp" style="max-width:720px"><h3>Do not play list <span class="cnt" id="cnt-dnp"></span></h3><div id="s-dnp"></div><button class="add" data-add="songs.dnp" type="button">+ Add a song</button></div>
- <div class="card gn" style="margin-top:20px;max-width:720px">
-  <h3>Any general notes for this section?</h3>
-  <div class="chips" data-ask="notesDnp"><button type="button" class="chip" data-v="no" aria-pressed="true">No</button><button type="button" class="chip" data-v="yes" aria-pressed="false">Yes</button></div>
-  <textarea id="n-notesDnp" data-k="notesDnp" aria-label="Do not play notes" placeholder="Anything else we should know about this part of your day…" hidden></textarea>
- </div>
+ <div class="card sn" style="margin-top:20px;max-width:720px"><label for="n-notesDnp">Special notes</label><textarea id="n-notesDnp" data-k="notesDnp" aria-label="Do not play notes" placeholder="Anything else we should know about this part of your day…"></textarea></div>
 </div></section>
 
 <section class="band"><div class="wrap foot">
- <div><h3>All set?</h3><div class="hint" style="margin:0">Once you've filled this in, we'll go over it together before the big day.</div></div>
+ <div style="max-width:460px"><h3>All set?</h3><div class="hint" style="margin:0 0 12px">Once you've filled this in, we'll go over it together before the big day.</div>
+ <button class="btn fin" id="fin" type="button" aria-pressed="false">We're finished</button><p class="hint" id="finHint" style="margin:8px 0 0"></p></div>
  <div><button class="btn" id="word" type="button">Download Word doc</button>
  <p class="hint" style="margin:8px 0 0">Opens in Microsoft Word or Google Docs. For Google Docs, upload it to Google Drive and choose Open with → Google Docs.</p></div>
 </div></section>
 </main>
 
 </div>
-<script src="docx.umd.js?v=17" defer></script>
-<script src="word.js?v=17" defer></script>
-<script type="module" src="planner.js?v=17"></script>
+<script src="docx.umd.js?v=19" defer></script>
+<script src="word.js?v=19" defer></script>
+<script type="module" src="planner.js?v=19"></script>
 </body></html>
