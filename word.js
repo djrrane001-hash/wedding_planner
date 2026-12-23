@@ -132,9 +132,10 @@ window.cvWord = (function () {
     kids.push(para(t("Dance requests", { bold: true }), { spacing: { before: 160, after: 60 } }), ...songList("dance"), ...noteFor("notesSongs"));
     kids.push(h("Do not play"), ...songList("dnp", false), ...noteFor("notesDnp"));
 
+    // Page is US Letter with 0.75in top and bottom, so printers never clip the logo or the last line.
     return new Document({ creator: "Clean Vibes Entertainment", title: (i.couple || "Wedding") + " day sheet",
       styles: { default: { document: { run: { font: "Calibri", size: 22 } } } },
-      sections: [{ properties: { page: { margin: { top: 720, bottom: 720, left: 900, right: 900 } } }, children: kids }] });
+      sections: [{ properties: { page: { size: { width: 12240, height: 15840 }, margin: { top: 1080, bottom: 1080, left: 900, right: 900, header: 540, footer: 540 } } }, children: kids }] });
   }
 
   async function download(w) {

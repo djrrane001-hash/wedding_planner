@@ -7,6 +7,14 @@ A reusable online planning packet for Clean Vibes Entertainment. You make one pl
 
 ## Change log
 
+### Version 19 — December 23, 2026
+
+**Word doc printing: page size and margins**
+- Found the cause of the cut-off logo: the Word doc was set up on **A4** paper (the international size), not US Letter, and its tables were slightly wider than the page. Printing that on Letter paper shifts and clips things at the top and bottom.
+- The doc is now **US Letter** with **0.75 inch** top and bottom margins (it was 0.5 inch, too close to where many printers can't print) and tables that fit inside the margins.
+
+**Files that changed:** word.js
+
 ### Version 18 — December 23, 2026
 
 **Wedding party introductions**
@@ -22,7 +30,7 @@ A reusable online planning packet for Clean Vibes Entertainment. You make one pl
 
 **Email when a couple taps We're finished**
 - New file **notify-config.js**. Tapping We're finished sends an email to cleanvibesent@gmail.com with the couple's name and a link to their planner (no more than one email per 10 minutes per planner; un-finishing never emails).
-- **One-time setup:** go to web3forms.com, enter cleanvibesent@gmail.com, and they email you a free access key. Paste it between the quotes in notify-config.js and upload that file. Until a key is there, nothing is emailed (the red Finished tag on the admin page still works).
+- **Setup is done:** the access key is already in notify-config.js. (To redo it: go to web3forms.com, enter cleanvibesent@gmail.com, and they email you a free access key. Paste it between the quotes in notify-config.js and upload that file. If the quotes are empty, nothing is emailed; the red Finished tag on the admin page works either way.)
 
 **Files that changed:** index.html, planner.js, word.js, admin.html, **notify-config.js (new)**
 
